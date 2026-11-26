@@ -45,7 +45,8 @@ export function claudeScreen({highlight, caption, plan}) {
 // lines: [{who: 'you' | 'claude', text}]
 export function chatPicture(lines) {
   const box = h('div', 'chat-pic');
-  for (const l of lines) box.append(h('p', `chat-bubble ${l.who}`, `${l.who === 'you' ? 'Em' : 'Claude'}: ${l.text}`));
+  const NAMES = {you: 'Em', claude: 'Claude', gemini: 'Gemini', agent: 'Tác tử'};
+  for (const l of lines) box.append(h('p', `chat-bubble ${l.who === 'you' ? 'you' : 'claude'}`, `${NAMES[l.who] || 'AI'}: ${l.text}`));
   return box;
 }
 
@@ -118,7 +119,8 @@ export function mountBriefLab(parent, spec, {onPass} = {}) {
   const send = button(spec.sendLabel || '➤ Gửi cho Claude (mô phỏng)', () => {
     const missing = missingFields();
     if (missing.length) {
-      reply.replaceChildren(chatPicture(missing.map(f => ({who: 'claude', text: f.ask}))), h('p', 'muted', `Claude còn ${missing.length} câu hỏi. Trả lời bằng cách bổ sung vào ô tương ứng rồi gửi lại.`));
+      const who = spec.who || 'claude';
+      reply.replaceChildren(chatPicture(missing.map(f => ({who, text: f.ask}))), h('p', 'muted', `${{gemini: 'Gemini', agent: 'Tác tử'}[who] || 'Claude'} còn ${missing.length} câu hỏi. Trả lời bằng cách bổ sung vào ô tương ứng rồi gửi lại.`));
       return;
     }
     const values = Object.fromEntries(spec.fields.map(f => [f.key, inputs[f.key].value.trim()]));
@@ -159,7 +161,7 @@ export function mountPlanLab(parent, spec, {onPass} = {}) {
       w.textContent = `${ok ? '✓' : '✗'} ${st.why}`;
       w.className = 'quiz-why ' + (ok ? 'ok' : 'bad');
     });
-    if (right === spec.steps.length) { status.textContent = L.success; run.replaceChildren(...(spec.result ? [chatPicture([{who: 'claude', text: spec.result}])] : [])); onPass?.(); }
+    if (right === spec.steps.length) { status.textContent = L.success; run.replaceChildren(...(spec.result ? [chatPicture([{who: spec.resultWho || 'claude', text: spec.result}])] : [])); onPass?.(); }
     else { status.textContent = `Đúng ${right}/${spec.steps.length}. Đọc giải thích rồi chọn lại.`; run.replaceChildren(); }
   }, 'primary');
   box.append(list, approve, status, run);

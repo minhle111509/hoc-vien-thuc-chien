@@ -30,6 +30,8 @@ import {AICODE_TEACH_2} from './aicode-teach-2.js';
 import {CLAUDE_TEACH_NEW, AGENT_TEACH} from './updates-2026-11.js';
 import {AGENT_TEACH_1} from './agent-teach-1.js';
 import {AGENT_TEACH_2} from './agent-teach-2.js';
+import {GEMINI_TEACH_1} from './gemini-teach-1.js';
+import {GEMINI_TEACH_2} from './gemini-teach-2.js';
 // Claude basics (part 1 of the Claude learning path) — the course itself lives in courses.js.
 const CLAUDE_TEACH = balanceQuizzes({...CLAUDE_TEACH_1, ...CLAUDE_TEACH_2, ...CLAUDE_TEACH_NEW});
 // Whole Cowork course in the guided format (lessons 1, 3, 4 were the trial).
@@ -38,7 +40,7 @@ Object.assign(COWORK_TEACH, balanceQuizzes({...COWORK_TEACH_2, ...COWORK_TEACH_3
 for (const [n, g] of Object.entries(OFFICE_GUIDED)) OFFICE_TEACH[n].guided = g;
 
 // Teaching layer (how-to, worked example, exercise, lesson quiz) — pilot course: office.
-export const EXTRA_TEACH = {office: OFFICE_TEACH, cowork: COWORK_TEACH, claude: CLAUDE_TEACH, claudedesign: balanceQuizzes({...CLAUDEDESIGN_TEACH_1, ...CLAUDEDESIGN_TEACH_2}), aicode: balanceQuizzes({...AICODE_TEACH_1, ...AICODE_TEACH_2}), agent: balanceQuizzes({...AGENT_TEACH_1, ...AGENT_TEACH_2, ...AGENT_TEACH})};
+export const EXTRA_TEACH = {office: OFFICE_TEACH, cowork: COWORK_TEACH, claude: CLAUDE_TEACH, claudedesign: balanceQuizzes({...CLAUDEDESIGN_TEACH_1, ...CLAUDEDESIGN_TEACH_2}), aicode: balanceQuizzes({...AICODE_TEACH_1, ...AICODE_TEACH_2}), agent: balanceQuizzes({...AGENT_TEACH_1, ...AGENT_TEACH_2, ...AGENT_TEACH}), gemini: balanceQuizzes({...GEMINI_TEACH_1, ...GEMINI_TEACH_2})};
 
 // AI track order: foundations → connections (MCP) → agents at work (Cowork) → coding agents → building agents.
 export const EXTRA = [OFFICE, GEMINI, DESIGN, AIBASICS, MCP, COWORK, AUTOMATION, CLAUDEDESIGN, AICODE, WEBDEPLOY, AGENTDEV, LOCALAI];
