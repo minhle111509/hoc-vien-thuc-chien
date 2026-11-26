@@ -244,3 +244,179 @@ test('the whole Claude Design course uses the guided format with working labs', 
   assert.equal(questions.size, 84, 'no question reused across lessons');
   assert.ok(Math.max(...answers) - Math.min(...answers) <= 12, `answers spread ${answers}`);
 });
+
+test('the whole Claude Code part (aicode) uses the guided format with working labs and pictures', async () => {
+  const {EXTRA_TEACH, EXTRA_COURSES} = await import('../src/data/courses-2026/index.js');
+  const course = EXTRA_COURSES.find(c => c.id === 'aicode');
+  const T = EXTRA_TEACH.aicode;
+  const questions = new Set();
+  const answers = [0, 0, 0];
+  const HL = ['input', 'mode', 'permission', 'plan', 'slash', 'files', 'answer'];
+  for (let n = 1; n <= 28; n++) {
+    const t = T[n];
+    assert.ok(t?.guided, `aicode-${n} missing`);
+    assert.equal(course.lessons[n - 1].duration, t.minutes);
+    assert.ok(t.steps.length >= 4, `aicode-${n} steps`);
+    const g = t.guided;
+    assert.ok(g.outcome.length > 30 && g.analogy.length > 30, `aicode-${n} intro`);
+    assert.ok(g.walkthrough.length >= 3, `aicode-${n} walkthrough`);
+    for (const s of g.walkthrough) {
+      assert.ok(s.title && [].concat(s.text).every(x => x.length > 20), `aicode-${n}: ${s.title}`);
+      if (s.cc) assert.ok(HL.includes(s.cc.highlight) && (!s.cc.mode || ['ask', 'edits', 'plan', 'auto'].includes(s.cc.mode)), `aicode-${n} cc`);
+      for (const d of [].concat(s.diff || [])) assert.ok(d.file && d.lines.length && d.lines.every(([k, txt]) => [' ', '+', '-'].includes(k) && typeof txt === 'string'), `aicode-${n} diff`);
+      if (s.term) assert.ok(s.term.lines.length && s.term.lines.every(l => l.cmd || l.out), `aicode-${n} term`);
+    }
+    assert.ok(['sort', 'brief', 'plan', 'order', 'terminal'].includes(g.lab.type), `aicode-${n} lab`);
+    if (g.lab.type === 'sort') {
+      assert.ok(g.lab.items.length >= 5);
+      for (const it of g.lab.items) assert.ok(g.lab.groups.includes(it.group), `aicode-${n}: ${it.text}`);
+      assert.ok(new Set(g.lab.items.map(i => i.group)).size >= 2, `aicode-${n} uses one group only`);
+    }
+    if (g.lab.type === 'order') assert.ok(g.lab.items.length >= 4 && g.lab.explain && new Set(g.lab.items).size === g.lab.items.length, `aicode-${n} order`);
+    if (g.lab.type === 'plan') assert.ok(g.lab.steps.some(s => s.ok.includes('keep')) && g.lab.steps.some(s => !s.ok.includes('keep')), `aicode-${n} plan`);
+    if (g.lab.type === 'brief') for (const f of g.lab.fields) {
+      const v = g.lab.example[f.key].toLowerCase();
+      assert.ok(v.length >= (f.minLen || 8) && (!f.any || f.any.some(k => v.includes(k))), `aicode-${n} example ${f.key}`);
+    }
+    assert.equal(t.quiz.length, 3);
+    for (const qq of t.quiz) { assert.ok(qq.answer >= 0 && qq.answer < qq.options.length); questions.add(qq.q); answers[qq.answer]++; }
+  }
+  assert.equal(questions.size, 84, 'no question reused across lessons');
+  assert.ok(Math.max(...answers) - Math.min(...answers) <= 12, `answers spread ${answers}`);
+});
+
+test('mini terminal: every aicode terminal lab is solvable with its hinted commands and ends clean', async () => {
+  const {EXTRA_TEACH} = await import('../src/data/courses-2026/index.js');
+  const {createState, runCommand, normalize, applyEvent, fileStatus} = await import('../src/games/guided-terminal.js');
+  const ids = [];
+  for (const [n, t] of Object.entries(EXTRA_TEACH.aicode)) {
+    const lab = t.guided.lab;
+    if (lab.type !== 'terminal') continue;
+    ids.push(Number(n));
+    assert.ok(lab.tasks.length >= 6 && lab.intro, `aicode-${n} terminal size`);
+    const st = createState(lab.files, lab);
+    for (const task of lab.tasks) {
+      assert.ok(task.prompt && task.explain && /^Gõ: /.test(task.hint), `aicode-${n}: ${task.prompt}`);
+      applyEvent(st, task.before);
+      const cmd = task.hint.replace(/^Gõ:\s*/, '').split('   ')[0];
+      const res = runCommand(st, cmd);
+      assert.ok((res.ok || task.allowFail) && new RegExp(task.match, 'i').test(normalize(cmd)), `aicode-${n}: "${cmd}" -> ${res.out}`);
+    }
+    assert.ok(Object.keys(st.files).every(f => !['modified', 'conflict', 'staged', 'untracked'].includes(fileStatus(st, f))), `aicode-${n}: lab should end with everything saved or restored`);
+  }
+  assert.deepEqual(ids, [2, 5, 6, 11, 18, 22]);
+});
+
+test('mini terminal: wrong or risky commands are caught with a Vietnamese explanation', async () => {
+  const {EXTRA_TEACH} = await import('../src/data/courses-2026/index.js');
+  const {createState, runCommand, applyEvent} = await import('../src/games/guided-terminal.js');
+  const st = createState({'a.js': 'x'});
+  assert.match(runCommand(st, 'git add .').out, /chưa có Git/);
+  runCommand(st, 'git init');
+  assert.equal(runCommand(st, 'git commit -m "Add the first file"').ok, false, 'nothing staged yet');
+  runCommand(st, 'git add .');
+  assert.equal(runCommand(st, 'git commit -m update').ok, false, 'vague message rejected');
+  assert.equal(runCommand(st, 'git commit -m “Add the first file”').ok, true, 'smart quotes accepted');
+  st.files['a.js'] = 'broken';
+  assert.match(runCommand(st, 'git status').out, /modified: a\.js/);
+  runCommand(st, 'git restore a.js');
+  assert.equal(st.files['a.js'], 'x');
+  assert.match(runCommand(st, 'gti status').out, /command not found/);
+
+  // .env: once ignored, git add . skips it and adding it by name is refused.
+  const L6 = EXTRA_TEACH.aicode[6].guided.lab;
+  const s6 = createState(L6.files, L6);
+  applyEvent(s6, L6.tasks[1].before);
+  runCommand(s6, 'echo .env >> .gitignore');
+  assert.equal(runCommand(s6, 'git add .env').ok, false);
+  runCommand(s6, 'git add .');
+  assert.ok(!('.env' in s6.staged));
+  assert.match(runCommand(s6, 'npm view expresss').out, /đáng ngờ/);
+  assert.match(runCommand(s6, 'npm view expressss').out, /không tồn tại/);
+
+  // Tests: Claude editing the test file makes everything pass; restoring it shows the real failure.
+  const L5 = EXTRA_TEACH.aicode[5].guided.lab;
+  const s5 = createState(L5.files, L5);
+  applyEvent(s5, L5.tasks[3].before);
+  assert.equal(runCommand(s5, 'npm test').ok, true, 'the cheat passes');
+  runCommand(s5, 'git restore xep-loai.test.js');
+  assert.equal(runCommand(s5, 'npm test').ok, false, 'real result after restoring the answers');
+
+  // Branches: committing while a conflict is open is refused; switching with unsaved changes too.
+  const L22 = EXTRA_TEACH.aicode[22].guided.lab;
+  const s22 = createState(L22.files, L22);
+  s22.files['lich.js'] = "const ngayHop = 'Thứ Sáu';";
+  assert.equal(runCommand(s22, 'git switch main').ok, false);
+  runCommand(s22, 'git add .');
+  runCommand(s22, 'git commit -m "Move meeting to Friday"');
+  assert.match(runCommand(s22, 'git merge lan-doi-ngay').out, /CONFLICT/);
+  assert.match(s22.files['lich.js'], /<<<<<<<[\s\S]*Thứ Sáu[\s\S]*=======[\s\S]*Chủ nhật/);
+  assert.equal(runCommand(s22, 'git commit -m "Merge the branch of Lan"').ok, false);
+  runCommand(s22, 'git checkout --ours lich.js');
+  runCommand(s22, 'git add lich.js');
+  assert.equal(runCommand(s22, 'git commit -m "Merge the branch of Lan"').ok, true);
+  assert.equal(s22.files['lich.js'], "const ngayHop = 'Thứ Sáu';");
+});
+
+test('home page (style B): every course has an outcome and level, goals open real courses, try-it covers every choice', async () => {
+  const {COURSE_META, GOALS, RANKS, rankOf, TRY_KINDS, TRY_TOPICS, TRY_ANSWERS} = await import('../src/ui/home.js');
+  const {homeItems} = await import('../src/data/paths.js');
+  const {courses} = await import('../src/data/courses.js');
+  for (const it of homeItems()) {
+    const id = it.type === 'path' ? 'claude-path' : it.course.id;
+    const m = COURSE_META[id];
+    assert.ok(m && m.outcome.length > 20 && /^(Dễ|Vừa|Nâng cao) · /.test(m.level) && m.grad.length === 2, `meta ${id}`);
+  }
+  for (const g of GOALS) assert.ok(courses.some(c => c.id === g.course), `goal ${g.title}`);
+  for (const [k] of TRY_KINDS) for (const [t] of TRY_TOPICS) assert.ok(TRY_ANSWERS[`${k}-${t}`]?.length > 60, `${k}-${t}`);
+  assert.equal(rankOf(0).rank.name, RANKS[0].name);
+  assert.equal(rankOf(100).rank.name, RANKS[1].name);
+  assert.equal(rankOf(99999).next, null);
+});
+
+test('Nov 2026 review: replaced Claude and Agent lessons are new topics in the guided format', async () => {
+  const {courses} = await import('../src/data/courses.js');
+  const {deepLesson} = await import('../src/data/deep-lessons.js');
+  const {LESSON_UPDATES} = await import('../src/data/courses-2026/updates-2026-11.js');
+  for (const [id, u] of Object.entries(LESSON_UPDATES)) {
+    const [course, n] = id.split('-');
+    const c = courses.find(x => x.id === course);
+    assert.equal(c.lessons[n - 1].title, u.title, id);
+    const t = deepLesson(course, n - 1);
+    assert.equal(t.concept, u.case[0], `${id} case`);
+    assert.ok(t.teach?.guided?.walkthrough.length >= 3 && t.teach.quiz.length === 3, `${id} guided`);
+  }
+  const agent = courses.find(x => x.id === 'agent');
+  assert.equal(new Set(agent.lessons.map(l => l.title.toLowerCase())).size, 28, 'no duplicate lesson titles in AI Agent');
+  const agentQs = new Set();
+  for (let n = 22; n <= 27; n++) for (const qq of deepLesson('agent', n - 1).teach.quiz) agentQs.add(qq.q);
+  assert.equal(agentQs.size, 18);
+});
+
+test('the whole AI Agent course uses the guided format with working labs and its own questions', async () => {
+  const {deepLesson} = await import('../src/data/deep-lessons.js');
+  const questions = new Set();
+  const answers = [0, 0, 0];
+  for (let i = 0; i < 28; i++) {
+    const t = deepLesson('agent', i).teach;
+    assert.ok(t?.guided, `agent-${i + 1} missing guided`);
+    const g = t.guided;
+    assert.ok(t.steps.length >= 4 && g.outcome.length > 30 && g.analogy.length > 30 && g.walkthrough.length >= 3, `agent-${i + 1}`);
+    for (const s of g.walkthrough) assert.ok(s.title && [].concat(s.text).every(x => x.length > 20), `agent-${i + 1}: ${s.title}`);
+    assert.ok(['sort', 'brief', 'plan', 'order'].includes(g.lab.type), `agent-${i + 1} lab`);
+    if (g.lab.type === 'sort') {
+      assert.ok(g.lab.items.length >= 5 && new Set(g.lab.items.map(x => x.group)).size >= 2);
+      for (const it of g.lab.items) assert.ok(g.lab.groups.includes(it.group), `agent-${i + 1}: ${it.text}`);
+    }
+    if (g.lab.type === 'order') assert.ok(g.lab.items.length >= 4 && g.lab.explain && new Set(g.lab.items).size === g.lab.items.length);
+    if (g.lab.type === 'plan') assert.ok(g.lab.steps.some(s => s.ok.includes('keep')) && g.lab.steps.some(s => !s.ok.includes('keep')));
+    if (g.lab.type === 'brief') for (const f of g.lab.fields) {
+      const v = g.lab.example[f.key].toLowerCase();
+      assert.ok(v.length >= (f.minLen || 8) && (!f.any || f.any.some(k => v.includes(k))), `agent-${i + 1} example ${f.key}`);
+    }
+    assert.equal(t.quiz.length, 3);
+    for (const qq of t.quiz) { questions.add(qq.q); answers[qq.answer]++; }
+  }
+  assert.equal(questions.size, 84, 'no question reused');
+  assert.ok(Math.max(...answers) - Math.min(...answers) <= 12, `answers spread ${answers}`);
+});

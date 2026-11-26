@@ -19,7 +19,7 @@ export const CLAUDE_TEACH_1 = {
       outcome: 'Mở Claude, hỏi được câu đầu tiên và biết Claude giúp tốt việc gì, việc gì không nên nhờ.',
       analogy: 'Claude giống một người bạn học giỏi, đọc rất nhiều, trả lời nhanh và kiên nhẫn. Nhưng bạn ấy đôi khi nhớ nhầm, nên chuyện quan trọng em vẫn phải kiểm tra lại.',
       walkthrough: [
-        {title: 'Claude ở đâu?', text: ['Claude dùng trên web (claude.ai), ứng dụng máy tính và điện thoại. Đăng nhập bằng email; gói miễn phí đã dùng được phần lớn bài trong khóa.', 'Màn hình chính có ô để gõ yêu cầu và cột bên trái chứa các cuộc trò chuyện, Projects.'], screen: {highlight: 'new', caption: 'Bấm “＋ Việc mới” (hoặc New chat) rồi gõ yêu cầu ở ô giữa.'}},
+        {title: 'Claude ở đâu?', text: ['Claude dùng trên web (claude.ai), ứng dụng máy tính và điện thoại. Đăng nhập bằng email; gói miễn phí đã dùng được phần lớn bài trong khóa.', 'Lưu ý về tuổi: tài khoản Claude dành cho người từ 18 tuổi. Học sinh nhỏ tuổi hơn học bằng các phần mô phỏng ngay trên trang này, hoặc dùng Claude cùng thầy cô, phụ huynh qua tài khoản của người lớn.', 'Màn hình chính có ô để gõ yêu cầu và cột bên trái chứa các cuộc trò chuyện, Projects.'], screen: {highlight: 'new', caption: 'Bấm “＋ Việc mới” (hoặc New chat) rồi gõ yêu cầu ở ô giữa.'}},
         {title: 'Hỏi câu đầu tiên', text: ['Gõ yêu cầu bằng tiếng Việt như nói chuyện bình thường. Đọc trả lời, rồi hỏi tiếp để làm rõ: “giải thích đơn giản hơn”, “cho ví dụ”.'], chat: [{who: 'you', text: 'Giải thích quang hợp cho học sinh lớp 6, kèm một ví dụ đời thường.'}, {who: 'claude', text: 'Quang hợp là cách cây “nấu ăn” bằng ánh nắng… Ví dụ: cây rau muống ngoài nắng xanh tốt hơn cây để trong bóng râm.'}]},
         {title: 'Claude giỏi gì, cần cẩn thận gì?', text: ['Giỏi: giải thích, gợi ý ý tưởng, viết nháp, tóm tắt, sửa câu, lập kế hoạch.', 'Cẩn thận: Claude có thể sai số liệu, ngày tháng, nguồn trích dẫn. Không đưa mật khẩu, giấy tờ, thông tin riêng của người khác.'], terms: {'Trả lời sai nhưng tự tin': 'AI có thể viết trôi chảy cả khi thông tin sai, gọi là “ảo giác”'}},
       ],
@@ -319,33 +319,6 @@ export const CLAUDE_TEACH_1 = {
       q('Projects trong Claude dùng để?', ['Lưu tài liệu nền và hướng dẫn cho một việc', 'Xóa tài liệu', 'Gửi email'], 0, 'Mọi cuộc trò chuyện trong Project dùng chung tài liệu.'),
       q('Câu hỏi nào tốt với tài liệu dài?', ['“Nói gì?”', '“Mục 3 quy định gì về đồng phục? Trích nguyên văn.”', '“Có hay không?”'], 1, 'Cụ thể và có trích dẫn.'),
       q('Claude trích một câu nhưng em tìm không thấy trong tài liệu. Kết luận?', ['Câu trả lời chưa đáng tin', 'Tài liệu sai', 'Không sao'], 0, 'Có thể là trích sai hoặc bịa.'),
-    ],
-  },
-  13: {
-    minutes: '30–40 phút',
-    steps: ['Liệt kê tiêu chí chấm.', 'Mô tả từng mức (chưa đạt, đạt, tốt).', 'Nhờ Claude đề xuất, em chỉnh lại.', 'Thử chấm 2 bài mẫu.'],
-    guided: {
-      outcome: 'Cùng Claude tạo bảng tiêu chí (rubric) để tự chấm bài hoặc chấm chéo trong nhóm cho công bằng.',
-      analogy: 'Rubric giống thang điểm của ban giám khảo: ai chấm cũng nhìn cùng một bảng, nên kết quả công bằng hơn “thấy hay thì cho điểm cao”.',
-      walkthrough: [
-        {title: 'Rubric là gì?', text: ['Bảng gồm các tiêu chí (nội dung, trình bày, dẫn chứng…) và mô tả từng mức điểm. Người chấm so bài với mô tả để cho điểm.'], terms: {'Rubric': 'bảng tiêu chí chấm, có mô tả từng mức'}},
-        {title: 'Nhờ Claude soạn', text: ['“Tạo rubric chấm bài thuyết trình 5 phút của học sinh lớp 10: 4 tiêu chí, mỗi tiêu chí 3 mức, mô tả ngắn, đo được.” Sau đó em sửa cho hợp yêu cầu của cô.']},
-        {title: 'Thử chấm', text: ['Chấm 2 bài mẫu bằng rubric, so điểm với bạn. Lệch nhiều thì sửa mô tả cho rõ.']},
-      ],
-      lab: {type: 'brief', intro: 'Soạn rubric chấm bài thuyết trình nhóm. Mỗi ô là một tiêu chí, ghi mô tả mức “Đạt”.', sendLabel: '📋 Tạo rubric (mô phỏng)', exampleLabel: 'Xem rubric mẫu', resultTitle: 'Rubric (mức Đạt):', doneText: '✓ Rubric có tiêu chí đo được, chấm công bằng hơn.',
-        fields: [
-          {key: 'content', label: 'Tiêu chí 1 – Nội dung', placeholder: 'Ví dụ: nêu đủ vấn đề, nguyên nhân, giải pháp…', minLen: 15, ask: 'Nội dung thế nào thì đạt?'},
-          {key: 'evidence', label: 'Tiêu chí 2 – Dẫn chứng', placeholder: 'Ví dụ: ít nhất 2 số liệu có nguồn…', minLen: 12, any: ['nguồn', 'số liệu', 'dẫn chứng', 'ví dụ', '1', '2', '3'], ask: 'Cần bao nhiêu dẫn chứng, có nguồn không?'},
-          {key: 'delivery', label: 'Tiêu chí 3 – Trình bày', placeholder: 'Ví dụ: đúng 5 phút, không đọc slide…', minLen: 12, any: ['phút', 'slide', 'nói', 'giọng'], ask: 'Trình bày thế nào thì đạt: thời gian, cách nói?'},
-          {key: 'team', label: 'Tiêu chí 4 – Làm việc nhóm', placeholder: 'Ví dụ: mỗi bạn trình bày một phần…', minLen: 12, ask: 'Làm việc nhóm thế nào thì đạt?'},
-        ],
-        example: {content: 'Bài viết nêu rõ luận điểm chính và có kết luận gắn với đề.', evidence: 'Có ít nhất 2 dẫn chứng, 1 số liệu có nguồn.', delivery: 'Trình bày trong 3 phút, nói rõ, không đọc nguyên văn slide.', team: 'Mỗi thành viên phụ trách và trình bày một phần.'},
-        plan: v => [`Nội dung: ${v.content}`, `Dẫn chứng: ${v.evidence}`, `Trình bày: ${v.delivery}`, `Làm việc nhóm: ${v.team}`]},
-    },
-    quiz: [
-      q('Rubric giúp gì?', ['Chấm công bằng, ai cũng dùng cùng tiêu chí', 'Làm bài dài hơn', 'Thay giáo viên'], 0, 'Cùng một thang đo.'),
-      q('Mô tả mức điểm tốt là?', ['“Bài hay”', '“Có ít nhất 2 số liệu có nguồn”', '“Cố gắng”'], 1, 'Đo được.'),
-      q('Hai bạn chấm cùng bài lệch nhiều điểm. Nên?', ['Sửa mô tả tiêu chí cho rõ hơn', 'Lấy điểm cao hơn', 'Bỏ rubric'], 0, 'Mô tả mơ hồ gây lệch điểm.'),
     ],
   },
   14: {

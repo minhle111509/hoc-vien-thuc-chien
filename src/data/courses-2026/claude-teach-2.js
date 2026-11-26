@@ -30,51 +30,6 @@ export const CLAUDE_TEACH_2 = {
       q('Vì sao cần đo số liệu ở đầu dự án?', ['Để so sánh trước – sau', 'Để trang trí', 'Không cần'], 0, 'Có điểm xuất phát mới biết tiến bộ.'),
     ],
   },
-  16: {
-    minutes: '30–40 phút',
-    steps: ['Nhờ Claude giải thích code, không chép mù quáng.', 'Mô tả rõ ngôn ngữ, mục tiêu, lỗi.', 'Chạy thử và hiểu từng dòng.', 'Tuân thủ quy định dùng AI của môn học.'],
-    guided: {
-      outcome: 'Dùng Claude như gia sư lập trình: hỏi giải thích, xin gợi ý, nhưng tự hiểu và tự chạy code.',
-      analogy: 'Claude như huấn luyện viên bơi: chỉ cách đạp chân, sửa tư thế. Nhưng muốn biết bơi, em phải tự xuống nước.',
-      walkthrough: [
-        {title: 'Hỏi để hiểu', text: ['Dán đoạn code và hỏi: “Giải thích từng dòng cho người mới học Python.”'], code: 'diem = [8, 6, 9]\ntb = sum(diem) / len(diem)\nprint(tb)\n→ “Dòng 2: cộng các điểm rồi chia cho số lượng điểm để ra trung bình.”'},
-        {title: 'Xin gợi ý, không xin lời giải', text: ['Khi làm bài tập: “Đừng viết code hoàn chỉnh. Gợi ý bước tiếp theo và hỏi lại tôi.” Em tự viết, Claude kiểm tra.']},
-        {title: 'Học sâu hơn ở Phần 4', text: ['Phần 4 của lộ trình (Claude Code) dạy cách để Claude làm việc trực tiếp trong dự án code. Ở đây em tập làm quen với việc hỏi và hiểu.']},
-      ],
-      lab: {type: 'sort', intro: 'Cách dùng Claude nào giúp em học lập trình, cách nào không?', groups: ['Giúp em học', 'Không giúp em học'],
-        items: [
-          {text: 'Nhờ giải thích từng dòng của một đoạn code.', group: 'Giúp em học', why: 'Em hiểu cách code chạy.'},
-          {text: 'Chép nguyên lời giải bài kiểm tra rồi nộp.', group: 'Không giúp em học', why: 'Gian lận, em không học được gì.'},
-          {text: 'Xin gợi ý bước tiếp theo, tự viết code.', group: 'Giúp em học', why: 'Em vẫn là người viết.'},
-          {text: 'Hỏi vì sao code của em báo lỗi.', group: 'Giúp em học', why: 'Học cách đọc lỗi.'},
-          {text: 'Dán code chạy được mà không đọc hiểu.', group: 'Không giúp em học', why: 'Lần sau gặp lỗi em sẽ không tự sửa được.'},
-        ]},
-    },
-    quiz: [
-      q('Khi làm bài tập lập trình, nên nhờ Claude?', ['Viết hộ toàn bộ', 'Gợi ý bước tiếp theo, em tự viết', 'Không hỏi gì'], 1, 'Học bằng cách tự làm.'),
-      q('Câu hỏi nào giúp hiểu code nhất?', ['“Giải thích từng dòng cho người mới học”', '“Viết lại cho ngắn”', '“Code đúng không?”'], 0, 'Hiểu từng dòng.'),
-      q('Code Claude đưa chạy được, em nên?', ['Đọc hiểu và chạy thử với ví dụ khác', 'Nộp ngay', 'Xóa đi'], 0, 'Hiểu mới tự sửa được khi lỗi.'),
-    ],
-  },
-  17: {
-    minutes: '30–40 phút',
-    steps: ['Tái hiện lỗi.', 'Đọc thông báo lỗi.', 'Đưa Claude đủ ngữ cảnh.', 'Thử giả thuyết và kiểm tra lại.'],
-    guided: {
-      outcome: 'Tìm và sửa lỗi code cùng Claude theo trình tự, thay vì dán lỗi và bảo “sửa đi”.',
-      analogy: 'Sửa lỗi giống bác sĩ khám bệnh: hỏi triệu chứng, xem kết quả xét nghiệm, đoán bệnh, rồi mới kê thuốc và theo dõi.',
-      walkthrough: [
-        {title: 'Đọc thông báo lỗi', text: ['Thông báo lỗi cho biết loại lỗi và dòng bị lỗi. Ví dụ: “ZeroDivisionError: division by zero” ở dòng 2 nghĩa là chia cho 0.'], code: 'diem = []\ntb = sum(diem) / len(diem)   ← dòng 2\nZeroDivisionError: division by zero', terms: {'Thông báo lỗi': 'dòng chữ máy báo khi code chạy sai, có tên lỗi và vị trí'}},
-        {title: 'Đưa Claude đủ ngữ cảnh', text: ['Dán: đoạn code, thông báo lỗi đầy đủ, em đã thử gì, kết quả mong muốn. Hỏi: “Giải thích nguyên nhân trước, rồi mới gợi ý cách sửa.”']},
-        {title: 'Kiểm tra cách sửa', text: ['Chạy lại với trường hợp gây lỗi và trường hợp bình thường. Sửa xong chỗ này mà hỏng chỗ khác thì chưa xong.']},
-      ],
-      lab: {type: 'order', intro: 'Sắp xếp các bước sửa lỗi cùng Claude.', items: ['Chạy lại để tái hiện lỗi', 'Đọc thông báo lỗi: loại lỗi, dòng nào', 'Gửi Claude code, lỗi đầy đủ và điều đã thử', 'Hỏi nguyên nhân trước khi xin cách sửa', 'Sửa và chạy lại cả trường hợp lỗi lẫn bình thường'], explain: 'Hiểu nguyên nhân trước, sửa sau, kiểm tra cuối.'},
-    },
-    quiz: [
-      q('“ZeroDivisionError” nghĩa là?', ['Chia cho 0', 'Thiếu dấu chấm phẩy', 'Hết bộ nhớ'], 0, 'Đọc tên lỗi để đoán nguyên nhân.'),
-      q('Gửi Claude để nhờ sửa lỗi nên có?', ['Code, thông báo lỗi đầy đủ, điều đã thử', 'Chỉ chữ “lỗi rồi”', 'Ảnh màn hình mờ'], 0, 'Đủ ngữ cảnh mới chẩn đoán đúng.'),
-      q('Sửa xong, cần kiểm tra?', ['Cả trường hợp gây lỗi và trường hợp bình thường', 'Không cần', 'Chỉ đọc lại code'], 0, 'Tránh sửa chỗ này hỏng chỗ khác.'),
-    ],
-  },
   18: {
     minutes: '30–40 phút',
     steps: ['Chọn việc lặp lại.', 'Viết quy trình: khi nào dùng, các bước, mẫu, điều cấm.', 'Lưu thành hướng dẫn Project hoặc skill.', 'Thử và chỉnh.'],
@@ -126,32 +81,6 @@ export const CLAUDE_TEACH_2 = {
       q('Trước khi làm bài nhóm có AI, nên?', ['Thống nhất quy tắc dùng AI', 'Để mỗi người làm tùy ý', 'Cấm hoàn toàn'], 0, 'Luật chung giúp công bằng.'),
       q('Chia sẻ artifact của nhóm nên?', ['Đúng thành viên, đúng quyền', 'Công khai cho mọi người sửa', 'Không chia sẻ'], 0, 'Quyền tối thiểu.'),
       q('Minh bạch khi dùng AI nghĩa là?', ['Ghi rõ phần AI hỗ trợ', 'Giấu đi', 'Ghi tên AI là tác giả'], 0, 'Nói rõ AI giúp gì.'),
-    ],
-  },
-  20: {
-    minutes: '25–35 phút',
-    steps: ['Chấm nội dung trước, hình thức sau.', 'Tìm lỗi nội dung: sai, thiếu, lạc đề.', 'Tìm lỗi hình thức: dài, rối, sai định dạng.', 'Yêu cầu sửa cụ thể từng lỗi.'],
-    guided: {
-      outcome: 'Đánh giá câu trả lời của Claude: phân biệt lỗi nội dung (nghiêm trọng) với lỗi hình thức (dễ sửa), rồi yêu cầu sửa đúng chỗ.',
-      analogy: 'Kiểm tra món ăn: món nấu sai (mặn quá, sống) quan trọng hơn món bày chưa đẹp.',
-      walkthrough: [
-        {title: 'Lỗi nội dung', text: ['Sai sự thật, thiếu ý quan trọng, lạc đề, mâu thuẫn. Đây là lỗi phải sửa trước.']},
-        {title: 'Lỗi hình thức', text: ['Quá dài, khó đọc, sai định dạng yêu cầu, giọng văn không hợp. Dễ sửa, nhưng sửa sau.']},
-        {title: 'Yêu cầu sửa cụ thể', text: ['Không nói “viết lại cho hay hơn”. Nói rõ: “Đoạn 2 ghi sai năm, sửa thành 2024. Rút cả bài còn 150 chữ.”'], code: 'Kém: “Viết lại cho hay hơn.”\nTốt: “Đoạn 2 sai năm thành lập (đúng là 2024). Bỏ đoạn 4 vì lạc đề. Rút còn 150 chữ.”'},
-      ],
-      lab: {type: 'sort', intro: 'Câu trả lời của Claude có các vấn đề sau. Đâu là lỗi nội dung, đâu là lỗi hình thức?', groups: ['Lỗi nội dung', 'Lỗi hình thức'],
-        items: [
-          {text: 'Ghi sai năm thành lập CLB.', group: 'Lỗi nội dung', why: 'Sai sự thật.'},
-          {text: 'Dài 400 chữ trong khi yêu cầu 150 chữ.', group: 'Lỗi hình thức', why: 'Sai độ dài, nội dung vẫn có thể đúng.'},
-          {text: 'Thiếu thời gian và địa điểm của sự kiện.', group: 'Lỗi nội dung', why: 'Thiếu thông tin quan trọng.'},
-          {text: 'Dùng gạch đầu dòng thay vì đoạn văn.', group: 'Lỗi hình thức', why: 'Sai cách trình bày.'},
-          {text: 'Đoạn 3 nói về chủ đề khác.', group: 'Lỗi nội dung', why: 'Lạc đề.'},
-        ]},
-    },
-    quiz: [
-      q('Nên sửa loại lỗi nào trước?', ['Lỗi nội dung', 'Lỗi hình thức', 'Không cần sửa'], 0, 'Nội dung sai thì đẹp mấy cũng vô ích.'),
-      q('Yêu cầu sửa nào tốt?', ['“Viết lại hay hơn”', '“Đoạn 2 sai năm, sửa thành 2024; rút còn 150 chữ”', '“Làm lại đi”'], 1, 'Chỉ rõ chỗ và cách sửa.'),
-      q('Bài dài gấp đôi yêu cầu là?', ['Lỗi hình thức', 'Lỗi nội dung', 'Không phải lỗi'], 0, 'Sai độ dài là lỗi hình thức.'),
     ],
   },
   21: {
@@ -300,32 +229,6 @@ export const CLAUDE_TEACH_2 = {
       q('Project trong Claude giúp gì?', ['Gom tài liệu, hướng dẫn, cuộc trò chuyện của một việc', 'Xóa lịch sử', 'Tăng tốc máy'], 0, 'Tổ chức theo việc.'),
       q('Tên cuộc trò chuyện tốt là?', ['“2026-11 Dàn ý bài nghị luận”', '“Mới”', '“abc”'], 0, 'Tìm lại dễ dàng.'),
       q('Ghi chú thay đổi giữa các phiên bản để?', ['Biết bản nào tốt và quay lại được', 'Trang trí', 'Không cần'], 0, 'Quản lý phiên bản.'),
-    ],
-  },
-  27: {
-    minutes: '30–40 phút',
-    steps: ['Giữ nguyên mọi thứ, chỉ đổi một điểm trong prompt.', 'Chạy cả hai bản với cùng đầu vào.', 'Chấm bằng cùng tiêu chí.', 'Chạy vài lần trước khi kết luận.'],
-    guided: {
-      outcome: 'Thử hai cách viết prompt một cách công bằng để biết cách nào thật sự tốt hơn.',
-      analogy: 'Giống thử hai loại phân bón: hai chậu cùng giống cây, cùng đất, cùng nắng, chỉ khác phân. Đổi nhiều thứ một lúc thì không biết cái gì làm cây tốt.',
-      walkthrough: [
-        {title: 'Chỉ đổi một điểm', text: ['Bản A và bản B giống hệt nhau, chỉ khác một điểm (ví dụ: có hay không có ví dụ mẫu). Như vậy mới biết điểm đó có tác dụng không.'], terms: {'Thử nghiệm A/B': 'so sánh hai phiên bản chỉ khác nhau một điểm'}},
-        {title: 'Cùng đầu vào, cùng tiêu chí', text: ['Dùng cùng tài liệu, cùng câu hỏi, chấm cùng bảng tiêu chí (bài 25).'], code: 'A: “Tóm tắt bài sau trong 5 ý.”\nB: “Tóm tắt bài sau trong 5 ý. Ví dụ một ý tốt: ‘Quang hợp cần ánh sáng, nước, CO2’.”\n→ Chỉ khác: có ví dụ mẫu'},
-        {title: 'Chạy vài lần', text: ['AI mỗi lần trả lời hơi khác. Chạy mỗi bản 3 lần rồi mới kết luận.']},
-      ],
-      lab: {type: 'sort', intro: 'Cách thử nào công bằng, cách nào không?', groups: ['Thử công bằng', 'Không công bằng'],
-        items: [
-          {text: 'Hai prompt chỉ khác nhau ở việc có ví dụ mẫu.', group: 'Thử công bằng', why: 'Chỉ đổi một điểm.'},
-          {text: 'Bản A dùng tài liệu 1, bản B dùng tài liệu 2.', group: 'Không công bằng', why: 'Đầu vào khác nhau.'},
-          {text: 'Chấm cả hai bằng cùng một bảng tiêu chí.', group: 'Thử công bằng', why: 'Cùng thước đo.'},
-          {text: 'Chạy mỗi bản một lần rồi kết luận ngay.', group: 'Không công bằng', why: 'Mỗi lần trả lời hơi khác, cần vài lần.'},
-          {text: 'Bản B vừa thêm ví dụ, vừa đổi vai trò, vừa đổi độ dài.', group: 'Không công bằng', why: 'Đổi nhiều thứ, không biết cái nào có tác dụng.'},
-        ]},
-    },
-    quiz: [
-      q('Thử nghiệm A/B công bằng khi?', ['Hai bản chỉ khác một điểm', 'Hai bản khác mọi thứ', 'Chỉ chạy một bản'], 0, 'Mới biết điểm nào tạo khác biệt.'),
-      q('Vì sao chạy mỗi bản vài lần?', ['AI mỗi lần trả lời hơi khác', 'Cho tốn hạn mức', 'Không cần'], 0, 'Tránh kết luận do may rủi.'),
-      q('Chấm hai bản nên dùng?', ['Cùng một bảng tiêu chí', 'Cảm giác', 'Độ dài'], 0, 'Cùng thước đo.'),
     ],
   },
   28: {

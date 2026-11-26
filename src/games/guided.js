@@ -6,6 +6,7 @@
 import {evalFormula, shiftFormula, referencedCells, formatValue, isErr, parseRef, refName} from '../core/formula.js';
 import {claudeScreen, chatPicture} from './guided-agent.js';
 import {designScreen, posterPicture} from './guided-design.js';
+import {codeScreen, diffPicture, termPicture} from './guided-code.js';
 
 const h = (tag, cls = '', text = '') => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
 const button = (label, fn, cls = '') => { const b = h('button', cls, label); b.type = 'button'; b.addEventListener('click', fn); return b; };
@@ -68,6 +69,9 @@ export function mountWalkthrough(parent, steps, {onFinish} = {}) {
     if (s.chat) body.append(chatPicture(s.chat));
     if (s.design) body.append(designScreen(s.design));
     if (s.posters) body.append(posterPicture(s.posters));
+    if (s.cc) body.append(codeScreen(s.cc));
+    if (s.term) body.append(termPicture(s.term));
+    if (s.diff) for (const d of [].concat(s.diff)) body.append(diffPicture(d));
     if (s.sheet) mountSheet(body, s.sheet);
     if (s.terms) {
       const box = h('dl', 'walk-terms');
