@@ -15,7 +15,7 @@ test('serves index.html with security headers', async () => {
   assert.match(r.headers.get('content-type'), /text\/html/);
   assert.match(r.headers.get('content-security-policy'), /default-src 'self'/);
   assert.equal(r.headers.get('x-content-type-options'), 'nosniff');
-  assert.match(await r.text(), /HỌC VIỆN THỰC CHIẾN/);
+  assert.match(await r.text(), /Học viện Thực Chiến/);
 });
 
 test('serves app modules as JavaScript', async () => {
