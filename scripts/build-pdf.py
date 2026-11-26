@@ -1,8 +1,11 @@
 """Build the downloadable curriculum PDF (tai-lieu/chuong-trinh-hoc-vien-thuc-chien.pdf).
 
-Usage (from the academy folder):  python scripts/build-pdf.py
+Usage (from the academy folder):  python scripts/build-pdf.py   (or npm run build:pdf)
 Needs: Node.js 22+, Python 3 with reportlab, and a Unicode TTF font with Vietnamese
 (Segoe UI / Arial on Windows, DejaVu Sans on Linux).
+
+Content comes from the website data (scripts/export-catalog.mjs): every lesson's guided
+outcome, duration and in-page lab, plus each course's level and outcome from the home page.
 """
 import json
 import os
@@ -18,8 +21,8 @@ from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.units import mm
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
-from reportlab.platypus import (KeepTogether, PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table,
-                                TableStyle)
+from reportlab.platypus import (CondPageBreak, Flowable, KeepTogether, PageBreak, Paragraph, SimpleDocTemplate,
+                                Spacer, Table, TableStyle)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT_DIR = os.path.join(ROOT, 'tai-lieu')
@@ -38,48 +41,50 @@ for regular, bold in FONT_CANDIDATES:
         break
 else:
     sys.exit('Không tìm thấy phông chữ hỗ trợ tiếng Việt.')
-MONO = 'Body'
-for mono in ('C:/Windows/Fonts/consola.ttf', '/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf'):
-    if os.path.exists(mono):
-        pdfmetrics.registerFont(TTFont('Mono', mono))
-        MONO = 'Mono'
-        break
-GUIDE = os.path.join(ROOT, 'HUONG-DAN-GITHUB-VA-HOSTINGER.md')
 
-WINE = colors.HexColor('#7b1e3a')
-BROWN = colors.HexColor('#8a5a3b')
-SAGE = colors.HexColor('#edf5e8')
-BLUE = colors.HexColor('#2e6fa7')
-SOFT = colors.HexColor('#f7f1ea')
-LINE = colors.HexColor('#dccbbb')
-TEXT = colors.HexColor('#3a2a20')
+# Brand colours (same as src/ui/logo.svg and the home page).
+PURPLE = colors.HexColor('#4c1d95')
+PINK = colors.HexColor('#be185d')
+AMBER = colors.HexColor('#f59e0b')
+VIOLET = colors.HexColor('#6d28d9')
+SOFT = colors.HexColor('#f5f3ff')
+SOFT2 = colors.HexColor('#fdf2f8')
+LINE = colors.HexColor('#e4dcf0')
+TEXT = colors.HexColor('#1f1b2e')
+MUTED = colors.HexColor('#5b5570')
 
 S = {
-    'title': ParagraphStyle('title', fontName='Body-Bold', fontSize=26, leading=32, textColor=WINE, alignment=TA_CENTER),
-    'subtitle': ParagraphStyle('subtitle', fontName='Body', fontSize=13, leading=18, textColor=BROWN, alignment=TA_CENTER),
-    'h1': ParagraphStyle('h1', fontName='Body-Bold', fontSize=18, leading=23, textColor=WINE, spaceAfter=6),
-    'h2': ParagraphStyle('h2', fontName='Body-Bold', fontSize=12.5, leading=16, textColor=BROWN, spaceBefore=10, spaceAfter=4),
-    'body': ParagraphStyle('body', fontName='Body', fontSize=9.5, leading=13.5, textColor=TEXT),
-    'small': ParagraphStyle('small', fontName='Body', fontSize=8.5, leading=11.5, textColor=TEXT),
-    'cell': ParagraphStyle('cell', fontName='Body', fontSize=8.5, leading=11.2, textColor=TEXT),
-    'cellb': ParagraphStyle('cellb', fontName='Body-Bold', fontSize=8.8, leading=11.4, textColor=TEXT),
+    'title': ParagraphStyle('title', fontName='Body-Bold', fontSize=30, leading=36, textColor=PURPLE, alignment=TA_CENTER),
+    'kicker': ParagraphStyle('kicker', fontName='Body-Bold', fontSize=11, leading=14, textColor=MUTED, alignment=TA_CENTER),
+    'subtitle': ParagraphStyle('subtitle', fontName='Body', fontSize=13, leading=18, textColor=MUTED, alignment=TA_CENTER),
+    'h1': ParagraphStyle('h1', fontName='Body-Bold', fontSize=18, leading=23, textColor=colors.white),
+    'h1dark': ParagraphStyle('h1dark', fontName='Body-Bold', fontSize=17, leading=22, textColor=PURPLE, spaceAfter=6),
+    'h2': ParagraphStyle('h2', fontName='Body-Bold', fontSize=12.5, leading=16, textColor=PINK, spaceBefore=10, spaceAfter=4),
+    'lead': ParagraphStyle('lead', fontName='Body', fontSize=10.5, leading=14.5, textColor=colors.white),
+    'body': ParagraphStyle('body', fontName='Body', fontSize=9.8, leading=14, textColor=TEXT),
+    'small': ParagraphStyle('small', fontName='Body', fontSize=8.5, leading=11.5, textColor=MUTED),
+    'cell': ParagraphStyle('cell', fontName='Body', fontSize=8.6, leading=11.4, textColor=TEXT),
+    'cellb': ParagraphStyle('cellb', fontName='Body-Bold', fontSize=8.9, leading=11.6, textColor=TEXT),
     'head': ParagraphStyle('head', fontName='Body-Bold', fontSize=8.8, leading=11, textColor=colors.white),
-    'note': ParagraphStyle('note', fontName='Body', fontSize=8.5, leading=11.5, textColor=BLUE),
+    'note': ParagraphStyle('note', fontName='Body', fontSize=8.6, leading=11.8, textColor=VIOLET),
 }
 
 EMOJI = re.compile('[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F\u200d]')
+LAB_NAMES = {'sort': 'Phân loại', 'order': 'Xếp thứ tự', 'plan': 'Duyệt kế hoạch', 'brief': 'Viết yêu cầu',
+             'sheet': 'Bảng tính mini', 'styles': 'Word mini', 'terminal': 'Gõ lệnh mô phỏng'}
 
 
 def clean(text):
-    text = EMOJI.sub('', text).strip()
+    text = EMOJI.sub('', str(text)).strip()
     return text.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
 
 
-# Suggested learning paths shown on the overview page.
+# Learning paths shown on the overview page; the first is one subject made of 4 courses.
 TRACKS = [
     ('Lộ trình Claude (một môn, 4 phần)', ['claude', 'cowork', 'claudedesign', 'aicode']),
-    ('AI và AI Agent', ['aibasics', 'chatgpt', 'gemini', 'mcp', 'automation', 'agent', 'agentdev', 'localai']),
-    ('Kỹ năng số, truyền thông & xuất bản web', ['office', 'photo', 'design', 'webdeploy']),
+    ('Nền tảng AI và các trợ lý AI', ['aibasics', 'chatgpt', 'gemini', 'agent']),
+    ('Kỹ năng số và sáng tạo', ['office', 'photo', 'design', 'webdeploy']),
+    ('Nâng cao: kết nối, tự động hóa, tự xây AI', ['mcp', 'automation', 'agentdev', 'localai']),
 ]
 
 
@@ -89,128 +94,161 @@ def load_catalog():
     return json.loads(node.stdout)
 
 
-def on_page(canvas, doc):
+def draw_logo(c, x, y, size):
+    """The TC logo from src/ui/logo.svg, drawn with reportlab shapes (64-unit grid, y up)."""
+    k = size / 64
+    c.saveState()
+    p = c.beginPath()
+    p.roundRect(x, y, size, size, 16 * k)
+    c.clipPath(p, stroke=0, fill=0)
+    c.linearGradient(x, y + size, x + size, y, (PURPLE, PINK, AMBER), (0, .55, 1), extend=True)
+    c.restoreState()
+    c.saveState()
+    c.setFillColor(colors.white)
+    t = c.beginPath()  # T: bar 9..30 x 19..26, stem 16..23 x 26..49 (svg y down)
+    for i, (px, py) in enumerate([(9, 19), (30, 19), (30, 26), (23, 26), (23, 49), (16, 49), (16, 26), (9, 26)]):
+        (t.moveTo if i == 0 else t.lineTo)(x + px * k, y + size - py * k)
+    t.close()
+    c.drawPath(t, stroke=0, fill=1)
+    c.setStrokeColor(colors.white)
+    c.setLineWidth(7 * k)
+    c.setLineCap(1)
+    # C: circle centre (45.3, 34.25), r 11, opening on the right (about ±38°).
+    c.arc(x + (45.3 - 11) * k, y + size - (34.25 + 11) * k, x + (45.3 + 11) * k, y + size - (34.25 - 11) * k, 38, 284)
+    c.setFillColor(colors.HexColor('#fde68a'))
+    s = c.beginPath()
+    for i, (px, py) in enumerate([(54, 4), (55.9, 9.1), (61, 11), (55.9, 12.9), (54, 18), (52.1, 12.9), (47, 11), (52.1, 9.1)]):
+        (s.moveTo if i == 0 else s.lineTo)(x + px * k, y + size - py * k)
+    s.close()
+    c.drawPath(s, stroke=0, fill=1)
+    c.restoreState()
+
+
+def gradient_bar(c, x, y, w, h):
+    c.saveState()
+    p = c.beginPath()
+    p.rect(x, y, w, h)
+    c.clipPath(p, stroke=0, fill=0)
+    c.linearGradient(x, y, x + w, y, (PURPLE, PINK, AMBER), (0, .55, 1), extend=True)
+    c.restoreState()
+
+
+def on_cover(canvas, doc):
     canvas.saveState()
-    canvas.setStrokeColor(WINE)
-    canvas.setLineWidth(2)
-    canvas.line(15 * mm, A4[1] - 12 * mm, A4[0] - 15 * mm, A4[1] - 12 * mm)
-    canvas.setFont('Body', 8)
-    canvas.setFillColor(BROWN)
-    canvas.drawString(15 * mm, 9 * mm, 'Học viện Thực chiến · Chương trình học')
-    canvas.drawRightString(A4[0] - 15 * mm, 9 * mm, f'Trang {doc.page}')
+    size = 46 * mm
+    draw_logo(canvas, (A4[0] - size) / 2, A4[1] - 92 * mm, size)
+    gradient_bar(canvas, 0, 0, A4[0], 6 * mm)
     canvas.restoreState()
 
 
-def table(rows, widths, header_bg=WINE, zebra=True):
+def on_page(canvas, doc):
+    canvas.saveState()
+    gradient_bar(canvas, 15 * mm, A4[1] - 12 * mm, A4[0] - 30 * mm, 1.4 * mm)
+    draw_logo(canvas, 15 * mm, 6.5 * mm, 5.5 * mm)
+    canvas.setFont('Body', 8)
+    canvas.setFillColor(MUTED)
+    canvas.drawString(22.5 * mm, 8.3 * mm, 'Học viện Thực Chiến · Chương trình học')
+    canvas.drawRightString(A4[0] - 15 * mm, 8.3 * mm, f'Trang {doc.page}')
+    canvas.restoreState()
+
+
+class Banner(Flowable):
+    """Course title band filled with the course's own two-colour gradient."""
+
+    def __init__(self, title, lead, grad, width=180 * mm):
+        super().__init__()
+        self.grad = [colors.HexColor(g) for g in grad]
+        self.width = width
+        self.title = Paragraph(title, S['h1'])
+        self.lead = Paragraph(lead, S['lead'])
+
+    def wrap(self, aw, ah):
+        inner = self.width - 16 * mm
+        self.th = self.title.wrap(inner, ah)[1]
+        self.lh = self.lead.wrap(inner, ah)[1]
+        self.height = self.th + self.lh + 14 * mm
+        return self.width, self.height
+
+    def draw(self):
+        c = self.canv
+        c.saveState()
+        p = c.beginPath()
+        p.roundRect(0, 0, self.width, self.height, 5 * mm)
+        c.clipPath(p, stroke=0, fill=0)
+        c.linearGradient(0, self.height, self.width, 0, tuple(self.grad), (0, 1), extend=True)
+        c.restoreState()
+        self.title.drawOn(c, 8 * mm, self.height - 6 * mm - self.th)
+        self.lead.drawOn(c, 8 * mm, 6 * mm)
+
+
+def table(rows, widths, header_bg=PURPLE, zebra=SOFT):
     t = Table(rows, colWidths=widths, repeatRows=1)
     style = [
         ('BACKGROUND', (0, 0), (-1, 0), header_bg),
         ('VALIGN', (0, 0), (-1, -1), 'TOP'),
-        ('GRID', (0, 0), (-1, -1), 0.4, LINE),
-        ('TOPPADDING', (0, 0), (-1, -1), 3.5),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 3.5),
-        ('LEFTPADDING', (0, 0), (-1, -1), 4),
-        ('RIGHTPADDING', (0, 0), (-1, -1), 4),
+        ('LINEBELOW', (0, 0), (-1, -1), 0.4, LINE),
+        ('BOX', (0, 0), (-1, -1), 0.4, LINE),
+        ('TOPPADDING', (0, 0), (-1, -1), 4),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
+        ('LEFTPADDING', (0, 0), (-1, -1), 5),
+        ('RIGHTPADDING', (0, 0), (-1, -1), 5),
     ]
     if zebra:
-        style += [('BACKGROUND', (0, i), (-1, i), SOFT) for i in range(2, len(rows), 2)]
+        style += [('BACKGROUND', (0, i), (-1, i), zebra) for i in range(2, len(rows), 2)]
     t.setStyle(TableStyle(style))
     return t
 
 
-def inline(text):
-    text = clean(text)
-    text = re.sub(r'\*\*(.+?)\*\*', lambda m: '<b>' + m.group(1) + '</b>', text)
-    return re.sub(r'`([^`]+)`', lambda m: f'<font name="{MONO}" color="#7b1e3a">{m.group(1)}</font>', text)
-
-
-def guide_story():
-    """Render the GitHub/Hostinger guide (a small Markdown subset) as an appendix."""
-    if not os.path.exists(GUIDE):
-        return []
-    code_style = ParagraphStyle('code', fontName=MONO, fontSize=8.3, leading=11, textColor=TEXT, backColor=SOFT,
-                                borderPadding=5, leftIndent=6, spaceBefore=4, spaceAfter=6)
-    out, code, table_rows = [PageBreak()], None, []
-
-    def flush_table():
-        if table_rows:
-            head, *body = table_rows
-            rows = [[Paragraph(inline(c), S['head']) for c in head]] + [[Paragraph(inline(c), S['cell']) for c in r] for r in body]
-            out.append(table(rows, [60 * mm, 120 * mm][:len(head)] if len(head) == 2 else None))
-            table_rows.clear()
-
-    for line in open(GUIDE, encoding='utf-8').read().splitlines():
-        if line.strip().startswith('```'):
-            if code is None:
-                code = []
-            else:
-                out.append(Paragraph('<br/>'.join(clean(c) for c in code), code_style))
-                code = None
-            continue
-        if code is not None:
-            code.append(line.strip())
-            continue
-        if line.startswith('|'):
-            cells = [c.strip() for c in line.strip('|').split('|')]
-            if not all(set(c) <= set('-: ') for c in cells):
-                table_rows.append(cells)
-            continue
-        flush_table()
-        stripped = line.strip()
-        if not stripped or stripped == '---':
-            continue
-        if line.startswith('# '):
-            out.append(Paragraph(inline(line[2:]), S['h1']))
-        elif line.startswith('## ') or line.startswith('### '):
-            out.append(Paragraph(inline(line.lstrip('#').strip()), S['h2']))
-        elif stripped.startswith('> '):
-            out.append(Paragraph(inline(stripped[2:]), S['note']))
-        elif re.match(r'^(-|\d+\.)\s', stripped):
-            indent = 14 if line.startswith('   ') else 6
-            out.append(Paragraph(inline(stripped), ParagraphStyle('li', parent=S['body'], leftIndent=indent, spaceAfter=2)))
-        else:
-            out.append(Paragraph(inline(stripped), S['body']))
-    flush_table()
-    return out
+def meta_for(meta, cid):
+    if cid in TRACKS[0][1]:
+        return meta.get('claude-path', {})
+    return meta.get(cid, {})
 
 
 def build():
     catalog = load_catalog()
-    courses = catalog['courses']
+    courses, meta = catalog['courses'], catalog['meta']
     by_id = {c['id']: c for c in courses}
     total = sum(len(c['lessons']) for c in courses)
+    subjects = len(courses) - len(TRACKS[0][1]) + 1
     story = []
 
-    # Cover and overview
-    story += [Spacer(1, 30 * mm), Paragraph('HỌC VIỆN THỰC CHIẾN', S['title']), Spacer(1, 4 * mm),
-              Paragraph('Chương trình học bằng trải nghiệm · AI, AI Agent và kỹ năng số', S['subtitle']), Spacer(1, 3 * mm),
-              Paragraph(f'{len(courses) - len(TRACKS[0][1]) + 1} môn học · {total} nhiệm vụ · cập nhật {date.today().strftime("%d/%m/%Y")}', S['subtitle']),
-              Spacer(1, 14 * mm)]
-    intro = ('Mỗi khóa gồm 28 nhiệm vụ chia 4 chặng, mỗi chặng kết thúc bằng một đồ án. Mỗi nhiệm vụ có kiến thức cốt lõi, '
-             'tình huống thực tế, bài thực hành, ngộ nhận thường gặp, trò chơi mô phỏng, nhiệm vụ ba chặng ra quyết định '
-             'và phiếu đánh giá của giáo viên. Học viên học trên website, tiến độ lưu trên thiết bị của mình.')
-    story += [Paragraph(intro, S['body']), Spacer(1, 6 * mm)]
+    # Cover
+    story += [Spacer(1, 80 * mm), Paragraph('HỌC VIỆN', S['kicker']), Spacer(1, 2 * mm),
+              Paragraph('Thực Chiến', S['title']), Spacer(1, 5 * mm),
+              Paragraph('Học AI bằng cách làm thật · dành cho học sinh 10–15 tuổi', S['subtitle']), Spacer(1, 3 * mm),
+              Paragraph(f'{subjects} môn học · {total} bài · cập nhật {date.today().strftime("%d/%m/%Y")}', S['subtitle']),
+              Spacer(1, 16 * mm)]
+    steps = [[Paragraph(h, S['head']) for h in ('1. Tìm hiểu', '2. Thực hành', '3. Kiểm tra hiểu bài', '4. Nộp sản phẩm')],
+             [Paragraph(t, S['cell']) for t in (
+                 'Học từng bước, mỗi bước một ý, có so sánh với đời thường và giải thích từ mới.',
+                 'Làm bài thực hành ngay trên trang: phân loại, xếp thứ tự, duyệt kế hoạch, gõ lệnh mô phỏng…',
+                 '3 câu hỏi riêng của bài, có giải thích vì sao đúng, sai.',
+                 'Làm sản phẩm thật theo tình huống, tự kiểm tra bằng tiêu chí, lưu vào hồ sơ sản phẩm.')]]
+    story += [Paragraph('Mỗi bài học có 4 bước', S['h2']), table(steps, [45 * mm] * 4, zebra=None)]
+    story += [Spacer(1, 10 * mm), Paragraph(
+        f'Ghi chú: tính năng của Claude, ChatGPT, Gemini, Microsoft 365 và các công cụ khác được tra cứu từ trang chính thức '
+        f'tháng {catalog["toolsChecked"]}; tính năng thay đổi theo gói dịch vụ, độ tuổi và khu vực. Mỗi dịch vụ AI có giới hạn '
+        f'tuổi riêng; học sinh dùng dưới sự hướng dẫn của thầy cô và phụ huynh. Nội dung do AI hỗ trợ biên soạn, cần giáo viên '
+        f'chuyên môn thẩm định trước khi dùng chính thức.', S['note'])]
 
+    # Overview
+    story += [PageBreak(), Paragraph('Tổng quan chương trình', S['h1dark']), Paragraph(
+        'Mỗi môn có 28 bài chia 4 chặng, mỗi chặng kết thúc bằng một đồ án. Học viên học trên website, '
+        'không cần tài khoản; tiến độ lưu trên thiết bị của mình và có thể sao lưu ra tệp.', S['body'])]
     for track_name, ids in TRACKS:
         story.append(Paragraph(track_name, S['h2']))
-        rows = [[Paragraph('Thứ tự', S['head']), Paragraph('Khóa học', S['head']), Paragraph('Bốn chặng', S['head'])]]
-        for n, cid in enumerate(ids, 1):
+        rows = [[Paragraph(h, S['head']) for h in ('Môn / phần', 'Học xong em làm được', 'Mức độ')]]
+        for cid in ids:
             c = by_id.get(cid)
             if not c:
                 continue
-            stages = []
-            for l in c['lessons']:
-                name = re.sub(r'\s*·\s*7 nhiệm vụ$', '', l['stage'])
-                if name not in stages:
-                    stages.append(name)
-            rows.append([Paragraph(str(n), S['cell']), Paragraph(clean(c['name']), S['cellb']),
-                         Paragraph(' → '.join(clean(s) for s in stages), S['cell'])])
-        story.append(table(rows, [14 * mm, 70 * mm, 96 * mm]))
+            m = meta_for(meta, cid)
+            outcome = m.get('outcome', '') if cid not in TRACKS[0][1] or cid == 'claude' else ''
+            rows.append([Paragraph(clean(c['name']), S['cellb']), Paragraph(clean(outcome) or '↑ cùng lộ trình', S['cell']),
+                         Paragraph(clean(m.get('level', '')), S['cell'])])
+        story.append(table(rows, [70 * mm, 80 * mm, 30 * mm]))
 
-    story += [Spacer(1, 6 * mm), Paragraph(
-        f'Ghi chú: các tính năng của Claude, ChatGPT, Gemini, Microsoft 365, Cursor, VS Code được tra cứu từ trang chính thức '
-        f'tháng {catalog["toolsChecked"]}; tính năng thay đổi theo gói dịch vụ, độ tuổi và khu vực. Nội dung do AI hỗ trợ biên soạn, '
-        f'cần giáo viên chuyên môn thẩm định trước khi dùng chính thức. Điểm mô phỏng không thay thế đánh giá của giáo viên.', S['note'])]
 
     # One section per course
     order = [cid for _, ids in TRACKS for cid in ids] + [c['id'] for c in courses]
@@ -220,17 +258,20 @@ def build():
             continue
         seen.add(cid)
         c = by_id[cid]
-        story.append(PageBreak())
-        story.append(Paragraph(clean(c['name']), S['h1']))
+        m = meta_for(meta, cid)
+        lead = f'Học xong em làm được: {clean(m.get("outcome", ""))}'
+        if m.get('level'):
+            lead += f'  ·  Mức độ: {clean(m["level"])}'
+        story += [PageBreak(), Banner(clean(c['name']), lead, m.get('grad', ['#4c1d95', '#be185d'])), Spacer(1, 4 * mm)]
         info = [
             [Paragraph('Dụng cụ', S['cellb']), Paragraph(clean(c['materials']), S['cell'])],
             [Paragraph('Tiêu chí sản phẩm', S['cellb']), Paragraph(' · '.join(clean(q) for q in c['quality']), S['cell'])],
             [Paragraph('An toàn', S['cellb']), Paragraph(clean(c['safety']), S['cell'])],
         ]
         t = Table(info, colWidths=[32 * mm, 148 * mm])
-        t.setStyle(TableStyle([('BACKGROUND', (0, 0), (0, -1), SAGE), ('GRID', (0, 0), (-1, -1), 0.4, LINE),
-                               ('VALIGN', (0, 0), (-1, -1), 'TOP'), ('TOPPADDING', (0, 0), (-1, -1), 3),
-                               ('BOTTOMPADDING', (0, 0), (-1, -1), 3)]))
+        t.setStyle(TableStyle([('BACKGROUND', (0, 0), (0, -1), SOFT2), ('BOX', (0, 0), (-1, -1), 0.4, LINE),
+                               ('LINEBELOW', (0, 0), (-1, -1), 0.4, LINE), ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+                               ('TOPPADDING', (0, 0), (-1, -1), 3.5), ('BOTTOMPADDING', (0, 0), (-1, -1), 3.5)]))
         story += [t, Spacer(1, 2 * mm)]
 
         stage_names = []
@@ -238,26 +279,29 @@ def build():
             if l['stage'] not in stage_names:
                 stage_names.append(l['stage'])
         for stage in stage_names:
-            rows = [[Paragraph('#', S['head']), Paragraph('Nhiệm vụ', S['head']), Paragraph('Bài thực hành', S['head'])]]
+            rows = [[Paragraph(h, S['head']) for h in ('#', 'Bài học', 'Học xong em làm được · Thực hành trên trang')]]
             for l in c['lessons']:
                 if l['stage'] != stage:
                     continue
                 num = l['id'].split('-')[-1]
-                title = clean(l['title']) + (' <font color="#7b1e3a">[Đồ án]</font>' if l['checkpoint'] else '')
-                task = clean(l['task'])
-                if l['tools']:
-                    task += f'<br/><font color="#2e6fa7">Tính năng hiện hành: {clean(l["tools"])}</font>'
-                rows.append([Paragraph(num, S['cell']), Paragraph(title, S['cellb']), Paragraph(task, S['cell'])])
-            story.append(KeepTogether([Paragraph(clean(stage), S['h2'])]))
-            story.append(table(rows, [9 * mm, 52 * mm, 119 * mm], header_bg=BROWN))
-        story.append(Paragraph('[Đồ án] = đồ án cuối chặng, tổng hợp kỹ năng của 7 nhiệm vụ.', S['small']))
+                title = clean(l['title'])
+                title += f'<br/><font color="#5b5570" size="7.8">{clean(l["minutes"])}</font>'
+                if l['checkpoint']:
+                    title += ' <font color="#be185d">[Đồ án]</font>'
+                body = clean(l['outcome'] or l['task'])
+                if l['labType']:
+                    body += (f'<br/><font color="#6d28d9"><b>{LAB_NAMES.get(l["labType"], "Thực hành")}:</b> '
+                             f'{clean(l["labIntro"])}</font>')
+                rows.append([Paragraph(num, S['cell']), Paragraph(title, S['cellb']), Paragraph(body, S['cell'])])
+            story += [CondPageBreak(40 * mm), KeepTogether([Paragraph(clean(stage), S['h2'])]),
+                      table(rows, [9 * mm, 55 * mm, 116 * mm], header_bg=PINK, zebra=SOFT2)]
+        story.append(Paragraph('[Đồ án] = đồ án cuối chặng, tổng hợp kỹ năng của 7 bài.', S['small']))
 
-    story += guide_story()
     os.makedirs(OUT_DIR, exist_ok=True)
     doc = SimpleDocTemplate(OUT, pagesize=A4, leftMargin=15 * mm, rightMargin=15 * mm, topMargin=17 * mm,
-                            bottomMargin=16 * mm, title='Chương trình Học viện Thực chiến',
-                            author='Học viện Thực chiến', subject='Chương trình học AI, AI Agent và kỹ năng số')
-    doc.build(story, onFirstPage=on_page, onLaterPages=on_page)
+                            bottomMargin=17 * mm, title='Chương trình Học viện Thực Chiến',
+                            author='Học viện Thực Chiến', subject='Chương trình học AI và kỹ năng số cho học sinh 10–15 tuổi')
+    doc.build(story, onFirstPage=on_cover, onLaterPages=on_page)
     print(f'Đã tạo {OUT}')
 
 
