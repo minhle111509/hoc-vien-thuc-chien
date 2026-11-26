@@ -49,6 +49,8 @@ import {AGENTDEV_TEACH_1} from './agentdev-teach-1.js';
 import {AGENTDEV_TEACH_2} from './agentdev-teach-2.js';
 import {LOCALAI_TEACH_1} from './localai-teach-1.js';
 import {LOCALAI_TEACH_2} from './localai-teach-2.js';
+import {PHOTO_TEACH_1} from './photo-teach-1.js';
+import {PHOTO_TEACH_2} from './photo-teach-2.js';
 // Claude basics (part 1 of the Claude learning path) — the course itself lives in courses.js.
 const CLAUDE_TEACH = balanceQuizzes({...CLAUDE_TEACH_1, ...CLAUDE_TEACH_2, ...CLAUDE_TEACH_NEW});
 // Whole Cowork course in the guided format (lessons 1, 3, 4 were the trial).
@@ -57,7 +59,7 @@ Object.assign(COWORK_TEACH, balanceQuizzes({...COWORK_TEACH_2, ...COWORK_TEACH_3
 for (const [n, g] of Object.entries(OFFICE_GUIDED)) OFFICE_TEACH[n].guided = g;
 
 // Teaching layer (how-to, worked example, exercise, lesson quiz) — pilot course: office.
-export const EXTRA_TEACH = {office: OFFICE_TEACH, cowork: COWORK_TEACH, claude: CLAUDE_TEACH, claudedesign: balanceQuizzes({...CLAUDEDESIGN_TEACH_1, ...CLAUDEDESIGN_TEACH_2}), aicode: balanceQuizzes({...AICODE_TEACH_1, ...AICODE_TEACH_2}), agent: balanceQuizzes({...AGENT_TEACH_1, ...AGENT_TEACH_2, ...AGENT_TEACH}), gemini: balanceQuizzes({...GEMINI_TEACH_1, ...GEMINI_TEACH_2}), chatgpt: balanceQuizzes({...CHATGPT_TEACH_1, ...CHATGPT_TEACH_2}), aibasics: balanceQuizzes({...AIBASICS_TEACH_1, ...AIBASICS_TEACH_2}), design: balanceQuizzes({...DESIGN_TEACH_1, ...DESIGN_TEACH_2}), webdeploy: balanceQuizzes({...WEBDEPLOY_TEACH_1, ...WEBDEPLOY_TEACH_2}), mcp: balanceQuizzes({...MCP_TEACH_1, ...MCP_TEACH_2}), automation: balanceQuizzes({...AUTOMATION_TEACH_1, ...AUTOMATION_TEACH_2}), agentdev: balanceQuizzes({...AGENTDEV_TEACH_1, ...AGENTDEV_TEACH_2}), localai: balanceQuizzes({...LOCALAI_TEACH_1, ...LOCALAI_TEACH_2})};
+export const EXTRA_TEACH = {office: OFFICE_TEACH, cowork: COWORK_TEACH, claude: CLAUDE_TEACH, claudedesign: balanceQuizzes({...CLAUDEDESIGN_TEACH_1, ...CLAUDEDESIGN_TEACH_2}), aicode: balanceQuizzes({...AICODE_TEACH_1, ...AICODE_TEACH_2}), agent: balanceQuizzes({...AGENT_TEACH_1, ...AGENT_TEACH_2, ...AGENT_TEACH}), gemini: balanceQuizzes({...GEMINI_TEACH_1, ...GEMINI_TEACH_2}), chatgpt: balanceQuizzes({...CHATGPT_TEACH_1, ...CHATGPT_TEACH_2}), aibasics: balanceQuizzes({...AIBASICS_TEACH_1, ...AIBASICS_TEACH_2}), design: balanceQuizzes({...DESIGN_TEACH_1, ...DESIGN_TEACH_2}), webdeploy: balanceQuizzes({...WEBDEPLOY_TEACH_1, ...WEBDEPLOY_TEACH_2}), mcp: balanceQuizzes({...MCP_TEACH_1, ...MCP_TEACH_2}), automation: balanceQuizzes({...AUTOMATION_TEACH_1, ...AUTOMATION_TEACH_2}), agentdev: balanceQuizzes({...AGENTDEV_TEACH_1, ...AGENTDEV_TEACH_2}), localai: balanceQuizzes({...LOCALAI_TEACH_1, ...LOCALAI_TEACH_2}), photo: balanceQuizzes({...PHOTO_TEACH_1, ...PHOTO_TEACH_2})};
 
 // AI track order: foundations → connections (MCP) → agents at work (Cowork) → coding agents → building agents.
 export const EXTRA = [OFFICE, GEMINI, DESIGN, AIBASICS, MCP, COWORK, AUTOMATION, CLAUDEDESIGN, AICODE, WEBDEPLOY, AGENTDEV, LOCALAI];

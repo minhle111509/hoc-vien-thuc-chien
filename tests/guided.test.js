@@ -607,3 +607,41 @@ test('Web publishing, MCP, Automation, Building AI Agents and Local AI are fully
   assert.match(EXTRA_TEACH.agentdev[26].guided.walkthrough[1].text.join(' '), /91\/2025\/QH15/);
   assert.match(EXTRA_TEACH.localai[8].guided.walkthrough[1].text.join(' '), /11434/);
 });
+
+test('the Photo course is fully guided; lesson 13 now teaches honest AI photo editing', async () => {
+  const {courses} = await import('../src/data/courses.js');
+  const {EXTRA_TEACH} = await import('../src/data/courses-2026/index.js');
+  const {LESSON_CASES} = await import('../src/data/lesson-cases.js');
+  const course = courses.find(c => c.id === 'photo');
+  const T = EXTRA_TEACH.photo;
+  const questions = new Set();
+  const answers = [0, 0, 0];
+  for (let n = 1; n <= 28; n++) {
+    const t = T[n];
+    assert.ok(t?.guided, `photo-${n} missing`);
+    assert.equal(course.lessons[n - 1].duration, t.minutes);
+    assert.equal(LESSON_CASES[`photo-${n}`].teach, t);
+    const g = t.guided;
+    assert.ok(t.steps.length >= 4 && g.outcome.length > 30 && g.analogy.length > 30 && g.walkthrough.length >= 3, `photo-${n}`);
+    for (const s of g.walkthrough) assert.ok(s.title && [].concat(s.text).every(x => x.length > 20), `photo-${n}: ${s.title}`);
+    assert.ok(['sort', 'brief', 'plan', 'order'].includes(g.lab.type));
+    if (g.lab.type === 'sort') {
+      assert.ok(g.lab.items.length >= 5 && new Set(g.lab.items.map(x => x.group)).size >= 2);
+      for (const it of g.lab.items) assert.ok(g.lab.groups.includes(it.group), `photo-${n}: ${it.text}`);
+    }
+    if (g.lab.type === 'order') assert.ok(g.lab.items.length >= 4 && g.lab.explain && new Set(g.lab.items).size === g.lab.items.length);
+    if (g.lab.type === 'brief') {
+      assert.equal(typeof g.lab.plan, 'function');
+      for (const f of g.lab.fields) {
+        const v = g.lab.example[f.key].toLowerCase();
+        assert.ok(f.ask && f.placeholder && v.length >= (f.minLen || 8) && (!f.any || f.any.some(k => v.includes(k))), `photo-${n} example ${f.key}`);
+      }
+    }
+    assert.equal(t.quiz.length, 3);
+    for (const qq of t.quiz) { questions.add(qq.q); answers[qq.answer]++; }
+  }
+  assert.equal(questions.size, 84, 'no question reused');
+  assert.ok(Math.max(...answers) - Math.min(...answers) <= 12, `answers spread ${answers}`);
+  assert.match(course.lessons[12].title, /AI/);
+  assert.match(T[13].guided.walkthrough[2].text.join(' '), /Luật Trí tuệ nhân tạo/);
+});
