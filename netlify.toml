@@ -1,0 +1,24 @@
+# Netlify: builds the static site (no AI server) from this repository.
+# Each push to main redeploys automatically.
+[build]
+  command = "npm run setup:phaser && npm run build:site"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Same security headers as the local server (server/ai.js).
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "no-referrer"
+    X-Frame-Options = "DENY"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+    Content-Security-Policy = "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
+
+# Lesson code changes often: always check for a newer version.
+[[headers]]
+  for = "/src/*"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
