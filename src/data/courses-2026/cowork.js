@@ -4,7 +4,7 @@
 export const COWORK = {
   id: 'cowork',
   name: '🤝 Claude Cowork – Giao việc cho tác tử AI',
-  stages: ['Làm quen Cowork · 7 nhiệm vụ', 'Tệp, kết nối & trình duyệt · 7 nhiệm vụ', 'Skills, plugins & lịch tự động · 7 nhiệm vụ', 'Vận hành an toàn · 7 nhiệm vụ'],
+  stages: ['Làm quen Cowork · 7 nhiệm vụ', 'Tệp, kết nối & trình duyệt · 7 nhiệm vụ', 'Skills, plugins & lịch tự động · 7 nhiệm vụ', 'Vận hành an toàn · 7 nhiệm vụ', 'Mới cập nhật · 11/2026'],
   rows: [
     ['Cowork là gì',
      'Claude Cowork đưa khả năng tác tử của Claude Code vào công việc văn phòng: em mô tả việc, Claude lập kế hoạch, chia việc nhỏ, chạy code trong môi trường cô lập, dùng ứng dụng kết nối và trả về tệp hoàn chỉnh. Bản mới gộp Cowork và trò chuyện thành một.',
@@ -146,6 +146,12 @@ export const COWORK = {
      'CLB Khoa học muốn giảm thời gian làm giấy tờ để dành thời gian cho thí nghiệm.',
      'Nộp tài liệu quy trình, cấu hình (không có bí mật thật), chính sách an toàn, bảng chỉ số và demo 5 phút.',
      'Tự động hóa giấy tờ thành công khi thành viên CLB hiểu và kiểm soát được, không phải khi chỉ một người biết cách chạy.'],
+    // Added November 2026 (Claude Meetings, beta from 12/11/2026). Kept after the final project so lesson ids stay unchanged.
+    ['Claude Meetings: Claude cùng họp với nhóm',
+     'Claude Meetings (beta từ 12/11/2026, gói Team và Enterprise) cho thêm Claude vào cuộc họp Google Meet như một người tham gia hiển thị: ghi chú, trả lời câu hỏi trong khung chat, dùng ứng dụng đã kết nối và tạo tài liệu, bảng trắng, slide ngay trong lúc họp. Claude tự giới thiệu, đăng thông báo trong chat, không ghi âm (chỉ lưu bản chép lời, tóm tắt, mô tả nội dung màn hình), và tự rời cuộc họp nếu có khách ngoài tổ chức khi quản trị viên chưa cho phép.',
+     'Ban cán sự họp 30 phút chuẩn bị Ngày hội đọc sách nhưng họp xong không ai nhớ ai làm việc gì, kế hoạch phải viết lại từ đầu.',
+     'Lập kế hoạch dùng Claude Meetings (hoặc mô phỏng) cho một buổi họp: báo trước cho mọi người, chọn việc giao cho Claude trong lúc họp, việc phải chờ người duyệt, và đối chiếu ghi chú sau họp.',
+     'Claude có mặt trong cuộc họp không thay được người chủ trì; ghi chú và việc cần làm vẫn phải được người dự họp đọc lại và xác nhận.'],
   ],
   framework: {
     principle: 'Giao việc như giao cho một trợ lý mới: mục tiêu rõ, đầu vào và đầu ra cụ thể, quyền vừa đủ, duyệt kế hoạch và hành động quan trọng, kiểm tra kết quả trước khi dùng.',

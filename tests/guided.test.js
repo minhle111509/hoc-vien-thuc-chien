@@ -98,7 +98,7 @@ test('the whole Cowork course uses the guided format with working labs', async (
   const cowork = courses.find(c => c.id === 'cowork');
   const T = EXTRA_TEACH.cowork;
   const questions = new Set();
-  for (let n = 1; n <= 28; n++) {
+  for (let n = 1; n <= 29; n++) {
     const t = T[n];
     assert.ok(t?.guided, `cowork-${n} missing`);
     assert.equal(cowork.lessons[n - 1].duration, t.minutes);
@@ -121,7 +121,7 @@ test('the whole Cowork course uses the guided format with working labs', async (
     assert.equal(t.quiz.length, 3);
     for (const qq of t.quiz) { assert.ok(qq.answer >= 0 && qq.answer < qq.options.length); questions.add(qq.q); }
   }
-  assert.equal(questions.size, 84, 'no question reused across lessons');
+  assert.equal(questions.size, 87, 'no question reused across lessons');
 });
 
 test('the whole Office course uses the guided format; every sheet task is solvable with its model answer', async () => {
@@ -496,4 +496,114 @@ test('the whole ChatGPT course is guided; lesson 24 covers ChatGPT for Teens; Ch
   assert.ok(Math.max(...answers) - Math.min(...answers) <= 12, `answers spread ${answers}`);
   assert.equal(c.lessons[23].title, 'ChatGPT cho tuổi teen và phụ huynh đồng hành');
   assert.match(deepLesson('chatgpt', 23).tools, /ChatGPT for Teens/);
+});
+
+test('the whole AI foundations & ethics course is guided, with the Vietnam AI law and AI-companion lessons', async () => {
+  const {EXTRA_TEACH, EXTRA_COURSES} = await import('../src/data/courses-2026/index.js');
+  const course = EXTRA_COURSES.find(c => c.id === 'aibasics');
+  const T = EXTRA_TEACH.aibasics;
+  const questions = new Set();
+  const answers = [0, 0, 0];
+  for (let n = 1; n <= 28; n++) {
+    const t = T[n];
+    assert.ok(t?.guided, `aibasics-${n} missing`);
+    assert.equal(course.lessons[n - 1].duration, t.minutes);
+    const g = t.guided;
+    assert.ok(t.steps.length >= 4 && g.outcome.length > 30 && g.analogy.length > 30 && g.walkthrough.length >= 3, `aibasics-${n}`);
+    for (const s of g.walkthrough) {
+      assert.ok(s.title && [].concat(s.text).every(x => x.length > 20), `aibasics-${n}: ${s.title}`);
+      for (const l of s.chat || []) assert.ok(['you', 'ai'].includes(l.who), `aibasics-${n} speaker ${l.who}`);
+    }
+    assert.ok(['sort', 'brief', 'plan', 'order'].includes(g.lab.type));
+    if (g.lab.type === 'sort') {
+      assert.ok(g.lab.items.length >= 5 && new Set(g.lab.items.map(x => x.group)).size >= 2);
+      for (const it of g.lab.items) assert.ok(g.lab.groups.includes(it.group), `aibasics-${n}: ${it.text}`);
+    }
+    if (g.lab.type === 'order') assert.ok(g.lab.items.length >= 4 && g.lab.explain && new Set(g.lab.items).size === g.lab.items.length);
+    assert.equal(t.quiz.length, 3);
+    for (const qq of t.quiz) { questions.add(qq.q); answers[qq.answer]++; }
+  }
+  assert.equal(questions.size, 84, 'no question reused');
+  assert.ok(Math.max(...answers) - Math.min(...answers) <= 12, `answers spread ${answers}`);
+  assert.match(course.lessons[21].title, /bạn/);
+  assert.match(EXTRA_TEACH.aibasics[20].guided.walkthrough[0].text.join(' '), /134\/2025\/QH15/);
+});
+
+test('the whole Design & short video course is guided, posters are drawable, AI labelling follows the Vietnam AI Law', async () => {
+  const {EXTRA_TEACH, EXTRA_COURSES} = await import('../src/data/courses-2026/index.js');
+  const course = EXTRA_COURSES.find(c => c.id === 'design');
+  const T = EXTRA_TEACH.design;
+  const questions = new Set();
+  const answers = [0, 0, 0];
+  let posters = 0;
+  for (let n = 1; n <= 28; n++) {
+    const t = T[n];
+    assert.ok(t?.guided, `design-${n} missing`);
+    assert.equal(course.lessons[n - 1].duration, t.minutes);
+    const g = t.guided;
+    assert.ok(t.steps.length >= 4 && g.outcome.length > 30 && g.analogy.length > 30 && g.walkthrough.length >= 3, `design-${n}`);
+    for (const s of g.walkthrough) {
+      assert.ok(s.title && [].concat(s.text).every(x => x.length > 20), `design-${n}: ${s.title}`);
+      for (const l of s.chat || []) assert.ok(['you', 'ai'].includes(l.who), `design-${n} speaker ${l.who}`);
+      if (s.posters) { posters++; assert.ok(s.posters.length >= 2 && s.posters.every(p => p.label && p.bg && p.fg && p.title), `design-${n} posters`); assert.ok(s.posters.some(p => /chưa/i.test(p.label)) && s.posters.some(p => /^tốt/i.test(p.label)), `design-${n} weak vs good`); }
+    }
+    assert.ok(['sort', 'brief', 'plan', 'order'].includes(g.lab.type));
+    if (g.lab.type === 'sort') {
+      assert.ok(g.lab.items.length >= 5 && new Set(g.lab.items.map(x => x.group)).size >= 2);
+      for (const it of g.lab.items) assert.ok(g.lab.groups.includes(it.group), `design-${n}: ${it.text}`);
+    }
+    if (g.lab.type === 'order') assert.ok(g.lab.items.length >= 4 && g.lab.explain && new Set(g.lab.items).size === g.lab.items.length);
+    if (g.lab.type === 'plan') assert.ok(g.lab.steps.some(s => s.ok.includes('keep')) && g.lab.steps.some(s => !s.ok.includes('keep')));
+    if (g.lab.type === 'brief') for (const f of g.lab.fields) {
+      const v = g.lab.example[f.key].toLowerCase();
+      assert.ok(v.length >= (f.minLen || 8) && (!f.any || f.any.some(k => v.includes(k))), `design-${n} example ${f.key}`);
+    }
+    assert.equal(t.quiz.length, 3);
+    for (const qq of t.quiz) { questions.add(qq.q); answers[qq.answer]++; }
+  }
+  assert.ok(posters >= 4, 'side-by-side poster pictures');
+  assert.equal(questions.size, 84, 'no question reused');
+  assert.ok(Math.max(...answers) - Math.min(...answers) <= 12, `answers spread ${answers}`);
+  assert.match(T[20].guided.walkthrough[1].text.join(' '), /gắn nhãn/);
+});
+
+test('Web publishing, MCP, Automation, Building AI Agents and Local AI are fully guided with unique questions', async () => {
+  const {EXTRA_TEACH, EXTRA_COURSES} = await import('../src/data/courses-2026/index.js');
+  for (const id of ['webdeploy', 'mcp', 'automation', 'agentdev', 'localai']) {
+    const course = EXTRA_COURSES.find(c => c.id === id);
+    const T = EXTRA_TEACH[id];
+    const questions = new Set();
+    const answers = [0, 0, 0];
+    assert.equal(course.lessons.length, 28, id);
+    for (let n = 1; n <= 28; n++) {
+      const t = T[n];
+      assert.ok(t?.guided, `${id}-${n} missing`);
+      assert.equal(course.lessons[n - 1].duration, t.minutes);
+      const g = t.guided;
+      assert.ok(t.steps.length >= 4 && g.outcome.length > 30 && g.analogy.length > 30 && g.walkthrough.length >= 3, `${id}-${n}`);
+      for (const s of g.walkthrough) {
+        assert.ok(s.title && [].concat(s.text).every(x => x.length > 20), `${id}-${n}: ${s.title}`);
+        for (const l of s.chat || []) assert.ok(['you', 'ai', 'claude'].includes(l.who), `${id}-${n} speaker ${l.who}`);
+      }
+      assert.ok(['sort', 'brief', 'plan', 'order', 'terminal'].includes(g.lab.type), `${id}-${n} lab ${g.lab.type}`);
+      if (g.lab.type === 'sort') {
+        assert.ok(g.lab.items.length >= 4 && new Set(g.lab.items.map(x => x.group)).size >= 2, `${id}-${n} sort`);
+        for (const it of g.lab.items) assert.ok(g.lab.groups.includes(it.group), `${id}-${n}: ${it.text}`);
+      }
+      if (g.lab.type === 'order') assert.ok(g.lab.items.length >= 4 && g.lab.explain && new Set(g.lab.items).size === g.lab.items.length, `${id}-${n} order`);
+      if (g.lab.type === 'plan') assert.ok(g.lab.steps.some(s => s.ok.includes('keep')) && g.lab.steps.some(s => !s.ok.includes('keep')), `${id}-${n} plan`);
+      if (g.lab.type === 'brief') for (const f of g.lab.fields) {
+        const v = g.lab.example[f.key].toLowerCase();
+        assert.ok(v.length >= (f.minLen || 8) && (!f.any || f.any.some(k => v.includes(k))), `${id}-${n} example ${f.key}`);
+      }
+      assert.equal(t.quiz.length, 3);
+      for (const qq of t.quiz) { assert.equal(qq.options.length, 3); questions.add(qq.q); answers[qq.answer]++; }
+    }
+    assert.equal(questions.size, 84, `${id}: no question reused`);
+    assert.ok(Math.max(...answers) - Math.min(...answers) <= 12, `${id} answers spread ${answers}`);
+  }
+  assert.match(EXTRA_COURSES.find(c => c.id === 'webdeploy').lessons[19].title, /Netlify/);
+  assert.match(EXTRA_TEACH.automation[10].guided.walkthrough[2 - 1].code, /Asia\/Ho_Chi_Minh/);
+  assert.match(EXTRA_TEACH.agentdev[26].guided.walkthrough[1].text.join(' '), /91\/2025\/QH15/);
+  assert.match(EXTRA_TEACH.localai[8].guided.walkthrough[1].text.join(' '), /11434/);
 });

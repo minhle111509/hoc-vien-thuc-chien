@@ -101,7 +101,7 @@ export const DESIGN = {
      'Làm 2 bản lồng tiếng (giọng em và giọng AI được phép dùng), cân mức nhạc nền thấp hơn lời, hỏi ý kiến 3 người xem và ghi giấy phép nhạc.',
      'Nhái giọng người nổi tiếng bằng AI, dù để vui, có thể vi phạm quyền nhân thân và gây hiểu lầm.'],
     ['Video AI tạo sinh và dán nhãn',
-     'Công cụ tạo video từ mô tả (như Veo, Sora…) tạo cảnh trông như thật. Nhiều nền tảng yêu cầu dán nhãn nội dung AI có tính chân thực; nội dung giả người thật hoặc sự kiện có thật dễ gây hại.',
+     'Công cụ tạo video từ mô tả (như Veo, Sora…) tạo cảnh trông như thật. Luật Trí tuệ nhân tạo Việt Nam (hiệu lực từ 1/3/2026) yêu cầu thông báo rõ khi đăng nội dung do AI tạo hoặc sửa có thể gây nhầm là thật; ảnh, video, giọng nói mô phỏng người thật hoặc tái hiện sự kiện có thật phải gắn nhãn dễ nhận biết. Nền tảng như YouTube cũng tự gắn nhãn video AI giống thật.',
      'Một bạn đề xuất dùng AI tạo cảnh “học sinh trường mình nhận giải quốc tế” cho video tuyển sinh.',
      'Viết quy tắc dùng video AI cho CLB truyền thông: được dùng khi nào, không bao giờ dùng khi nào, cách dán nhãn; áp dụng quy tắc cho 3 tình huống giả định.',
      'Ghi chú nhỏ “có dùng AI” ở cuối video không đủ nếu cả video khiến người xem tin vào một sự kiện không có thật.'],

@@ -10,13 +10,15 @@ import {BANK} from '../src/core/pilot.js';
 import {rubricFor} from '../src/core/professional-rubric.js';
 import {validateState, validatePilot} from '../src/core/store.js';
 
-test('every 2026 course is a full 28-lesson courses with 4 stages', () => {
+// Cowork has one extra lesson after its final project (cowork-29, Claude Meetings, Nov 2026) in a 5th stage.
+const EXTRA_LESSONS = {cowork: 1};
+test('every 2026 course is a full 28-lesson courses with 4 stages (plus update lessons)', () => {
   assert.deepEqual(EXTRA_IDS, ['office', 'gemini', 'design', 'aibasics', 'mcp', 'cowork', 'automation', 'claudedesign', 'aicode', 'webdeploy', 'agentdev', 'localai']);
   for (const id of EXTRA_IDS) {
     const c = courses.find(x => x.id === id);
     assert.ok(c, id);
-    assert.equal(c.lessons.length, 28);
-    assert.equal(new Set(c.lessons.map(l => l.stage)).size, 4);
+    assert.equal(c.lessons.length, 28 + (EXTRA_LESSONS[id] || 0));
+    assert.equal(new Set(c.lessons.map(l => l.stage)).size, 4 + (EXTRA_LESSONS[id] ? 1 : 0));
     assert.deepEqual(c.lessons.filter(l => l.checkpoint).map(l => l.id), [7, 14, 21, 28].map(n => `${id}-${n}`));
   }
 });
