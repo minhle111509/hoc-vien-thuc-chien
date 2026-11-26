@@ -45,7 +45,7 @@ export function claudeScreen({highlight, caption, plan}) {
 // lines: [{who: 'you' | 'claude', text}]
 export function chatPicture(lines) {
   const box = h('div', 'chat-pic');
-  const NAMES = {you: 'Em', claude: 'Claude', gemini: 'Gemini', agent: 'Tác tử'};
+  const NAMES = {you: 'Em', claude: 'Claude', gemini: 'Gemini', chatgpt: 'ChatGPT', agent: 'Tác tử'};
   for (const l of lines) box.append(h('p', `chat-bubble ${l.who === 'you' ? 'you' : 'claude'}`, `${NAMES[l.who] || 'AI'}: ${l.text}`));
   return box;
 }
@@ -120,7 +120,7 @@ export function mountBriefLab(parent, spec, {onPass} = {}) {
     const missing = missingFields();
     if (missing.length) {
       const who = spec.who || 'claude';
-      reply.replaceChildren(chatPicture(missing.map(f => ({who, text: f.ask}))), h('p', 'muted', `${{gemini: 'Gemini', agent: 'Tác tử'}[who] || 'Claude'} còn ${missing.length} câu hỏi. Trả lời bằng cách bổ sung vào ô tương ứng rồi gửi lại.`));
+      reply.replaceChildren(chatPicture(missing.map(f => ({who, text: f.ask}))), h('p', 'muted', `${{gemini: 'Gemini', chatgpt: 'ChatGPT', agent: 'Tác tử'}[who] || 'Claude'} còn ${missing.length} câu hỏi. Trả lời bằng cách bổ sung vào ô tương ứng rồi gửi lại.`));
       return;
     }
     const values = Object.fromEntries(spec.fields.map(f => [f.key, inputs[f.key].value.trim()]));

@@ -10,7 +10,7 @@ const btn = (label, fn, cls = '') => { const b = el('button', cls, label); b.typ
 export const COURSE_META = {
   'claude-path': {outcome: 'Nhờ AI viết bài, thiết kế poster và tự làm được trang web của riêng em.', level: 'Vừa · từ 13 tuổi', grad: ['#f97316', '#ec4899']},
   photo: {outcome: 'Chụp ảnh sản phẩm đẹp như studio chỉ bằng điện thoại.', level: 'Dễ · từ 10 tuổi', grad: ['#f59e0b', '#ef4444']},
-  chatgpt: {outcome: 'Dùng ChatGPT để học nhanh hơn mà không bị nó “nói bừa” qua mặt.', level: 'Dễ · từ 12 tuổi', grad: ['#10b981', '#06b6d4']},
+  chatgpt: {outcome: 'Dùng ChatGPT để học nhanh hơn mà không bị nó “nói bừa” qua mặt.', level: 'Dễ · từ 13 tuổi', grad: ['#10b981', '#06b6d4']},
   agent: {outcome: 'Hiểu “robot AI” tự làm việc ra sao và giữ nó an toàn.', level: 'Vừa · từ 13 tuổi', grad: ['#3b82f6', '#6366f1']},
   office: {outcome: 'Làm bảng điểm, slide, báo cáo nhanh gấp đôi với Word, Excel, PowerPoint.', level: 'Dễ · từ 10 tuổi', grad: ['#2563eb', '#22c55e']},
   gemini: {outcome: 'Học nhóm và làm bài cùng Google AI ngay trong Docs, Slides.', level: 'Vừa · từ 12 tuổi', grad: ['#8b5cf6', '#3b82f6']},

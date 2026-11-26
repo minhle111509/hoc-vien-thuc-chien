@@ -460,3 +460,40 @@ test('the whole Gemini course uses the guided format, Gemini speaks as Gemini, a
   const {chatPicture} = await import('../src/games/guided-agent.js').catch(() => ({}));
   assert.ok(typeof chatPicture === 'function');
 });
+
+test('the whole ChatGPT course is guided; lesson 24 covers ChatGPT for Teens; ChatGPT speaks as ChatGPT', async () => {
+  const {deepLesson} = await import('../src/data/deep-lessons.js');
+  const {courses} = await import('../src/data/courses.js');
+  const c = courses.find(x => x.id === 'chatgpt');
+  const questions = new Set();
+  const answers = [0, 0, 0];
+  for (let i = 0; i < 28; i++) {
+    const t = deepLesson('chatgpt', i).teach;
+    assert.ok(t?.guided, `chatgpt-${i + 1} missing guided`);
+    const g = t.guided;
+    assert.ok(t.steps.length >= 4 && g.outcome.length > 30 && g.analogy.length > 30 && g.walkthrough.length >= 3, `chatgpt-${i + 1}`);
+    for (const s of g.walkthrough) {
+      assert.ok(s.title && [].concat(s.text).every(x => x.length > 20), `chatgpt-${i + 1}: ${s.title}`);
+      for (const l of s.chat || []) assert.ok(['you', 'chatgpt'].includes(l.who), `chatgpt-${i + 1} speaker ${l.who}`);
+    }
+    assert.ok(['sort', 'brief', 'plan', 'order'].includes(g.lab.type));
+    if (g.lab.type === 'sort') {
+      assert.ok(g.lab.items.length >= 5 && new Set(g.lab.items.map(x => x.group)).size >= 2);
+      for (const it of g.lab.items) assert.ok(g.lab.groups.includes(it.group), `chatgpt-${i + 1}: ${it.text}`);
+    }
+    if (g.lab.type === 'order') assert.ok(g.lab.items.length >= 4 && g.lab.explain && new Set(g.lab.items).size === g.lab.items.length);
+    if (g.lab.type === 'brief') {
+      assert.equal(g.lab.who, 'chatgpt');
+      for (const f of g.lab.fields) {
+        const v = g.lab.example[f.key].toLowerCase();
+        assert.ok(v.length >= (f.minLen || 8) && (!f.any || f.any.some(k => v.includes(k))), `chatgpt-${i + 1} example ${f.key}`);
+      }
+    }
+    assert.equal(t.quiz.length, 3);
+    for (const qq of t.quiz) { questions.add(qq.q); answers[qq.answer]++; }
+  }
+  assert.equal(questions.size, 84, 'no question reused');
+  assert.ok(Math.max(...answers) - Math.min(...answers) <= 12, `answers spread ${answers}`);
+  assert.equal(c.lessons[23].title, 'ChatGPT cho tuổi teen và phụ huynh đồng hành');
+  assert.match(deepLesson('chatgpt', 23).tools, /ChatGPT for Teens/);
+});
