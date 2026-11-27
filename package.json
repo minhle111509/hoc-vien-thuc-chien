@@ -11,6 +11,7 @@
     "setup:phaser": "node scripts/install-phaser.mjs",
     "build:site": "node scripts/build-site.mjs",
     "build:pdf": "python scripts/build-pdf.py",
+    "build:review": "python scripts/build-review-pdf.py",
     "build:zip": "npm run build:site && node scripts/make-zip.mjs"
   },
   "dependencies": {

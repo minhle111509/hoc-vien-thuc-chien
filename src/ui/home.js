@@ -124,7 +124,7 @@ function add(p, ...c) { p.append(...c); return p; }
 
 const splitName = name => { const i = name.indexOf(' '); return [name.slice(0, i), name.slice(i + 1)]; };
 
-export function renderHome(app, {state, courses, items, pathCourses, showPath, showCourse, showLesson, extraButtons, cleanup}) {
+export function renderHome(app, {state, courses, items, pathCourses, showPath, showCourse, showLesson, extraButtons, cleanup, resume}) {
   const page = el('div', 'home2');
   const lessonsAll = courses.flatMap(c => c.lessons.map((l, i) => ({c, l, i})));
   const doneCount = lessonsAll.filter(x => state.progress[x.l.id]?.completed).length;
@@ -137,7 +137,8 @@ export function renderHome(app, {state, courses, items, pathCourses, showPath, s
   const inner = el('div', 'h2-hero-inner');
   const actions = el('div', 'h2-hero-actions');
   actions.append(btn('⚡ Thử ngay 30 giây', () => page.querySelector('#thu-ngay')?.scrollIntoView({behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start'}), 'h2-cta'));
-  if (next) actions.append(btn(doneCount ? `▶ Học tiếp: ${next.l.title}` : '🚀 Bắt đầu bài đầu tiên', () => (doneCount ? showLesson(next.c, next.l, next.i) : claudePath ? showPath(claudePath.id) : showLesson(next.c, next.l, next.i)), 'h2-ghost'));
+  if (resume) actions.append(btn(`▶ Học tiếp: ${resume.l.title} (bước ${resume.step + 1}/4)`, () => showLesson(resume.c, resume.l, resume.i), 'h2-ghost'));
+  else if (next) actions.append(btn(doneCount ? `▶ Học tiếp: ${next.l.title}` : '🚀 Bắt đầu bài đầu tiên', () => (doneCount ? showLesson(next.c, next.l, next.i) : claudePath ? showPath(claudePath.id) : showLesson(next.c, next.l, next.i)), 'h2-ghost'));
   const stats = el('div', 'h2-stats');
   for (const s of [`${items.length} môn học`, `${lessonsAll.length} bài`, 'Miễn phí', 'Học trên điện thoại']) stats.append(el('span', 'h2-stat', s));
   add(inner,

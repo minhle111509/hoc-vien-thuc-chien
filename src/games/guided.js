@@ -42,7 +42,7 @@ export function ribbonPicture({app = 'word', tab, group, buttons = [], press}) {
 
 // ---------- Walkthrough ----------
 // steps: [{title, text, terms?: {word: meaning}, ribbon?: {...}, sheet?: spec (demo only), tip?}]
-export function mountWalkthrough(parent, steps, {onFinish} = {}) {
+export function mountWalkthrough(parent, steps, {onFinish, start = 0, onStep} = {}) {
   const card = h('section', 'card walk');
   const head = h('div', 'walk-head');
   const counter = h('span', 'walk-count');
@@ -50,7 +50,7 @@ export function mountWalkthrough(parent, steps, {onFinish} = {}) {
   head.append(h('h3', '', '🧭 Học từng bước'), counter);
   const body = h('div', 'walk-body');
   const nav = h('div', 'walk-nav');
-  let i = 0;
+  let i = Math.max(0, Math.min(steps.length - 1, start | 0));
   const prev = button('← Bước trước', () => { if (i > 0) { i--; render(); } });
   const next = button('Bước tiếp →', () => { if (i < steps.length - 1) { i++; render(); } else onFinish?.(); }, 'primary');
   nav.append(prev, next);
@@ -82,6 +82,7 @@ export function mountWalkthrough(parent, steps, {onFinish} = {}) {
     if (s.tip) body.append(h('p', 'walk-tip', `💡 ${s.tip}`));
     prev.disabled = i === 0;
     next.textContent = i === steps.length - 1 ? 'Xong, sang phần Thực hành →' : 'Bước tiếp →';
+    onStep?.(i);
   }
   render();
   return card;
